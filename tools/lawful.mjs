@@ -15,7 +15,7 @@ await Promise.all(Array.from({length:6},async()=>{while(n<S.length){const[name,a
   for(let i=0;i<MIN*60*30;i++){t+=dt;sig.t=t;f.update(dt,me,P.w,o);P.update(dt,me,f.cars,{dens:.95,fx:o.fx,fy:o.fy});if(t<5)continue;
    for(const w of P.w){ppl.add(w);const s=st.get(w)||st.set(w,{}).get(w),road=f.surf(w.x,-w.y)===3;if(w.st==='cross'&&s.st!=='cross'){crossings++;if(w.X.j>=0&&sig.state(w.X.j,w.X.a).walk!==1)hit('person starts without green man',w)}
      if(w.st==='cross'&&w.X.j>=0&&road&&!sig.state(w.X.j,w.X.a).walk){if(!s.red){s.red=1;hit('person on road at red man',w)}}else s.red=0;if(road&&w.st!=='cross'){if(!s.off){s.off=1;hit('person on road away from a crossing',w,w.st)}}else s.off=0;s.st=w.st}
-   for(const c of f.cars){cars.add(c.id);kmh+=c.v;ns++;const s=st.get(c)||st.set(c,{l:c.l,s:c.s,ind:0,it:0}).get(c),F=c.T.L/2;
+   for(const c of f.cars){cars.add(c.id);kmh+=c.v;ns++;const s=st.get(c)||st.set(c,{l:c.l,s:c.s,ind:0,it:0}).get(c),F=c.T.L/2;if(c.v>.6)for(const w of P.w){const dx=w.x-c.x,dy=w.y-c.y,S=Math.sin(c.h),C=Math.cos(c.h);if(Math.abs(dx*S+dy*C)<F+.1&&Math.abs(dx*C-dy*S)<c.T.W/2+.1&&s.tp!==w){s.tp=w;hit('car touches a person',c,'v '+c.v.toFixed(1)+' '+w.st)}}
      if(c.ind){s.it+=dt;s.id=c.ind}else s.it=0;
      // front wheels over the stop line
      const l=c.l;let d0=-c.s;for(const q of[l,...c.plan.slice(0,3)]){if(q.s){const d=d0+q.s[0]-F,k=q.i;if(s.ln===k&&s.ld>0&&d<=0){lines++;const S=sig.state(q.s[1],q.s[2]);if(!(c.lj===q.s[1]&&c.ld<48)&&S.c==='r'&&!(S.r&&c.plan.slice(0,5).some(z=>z.t===2)))hit('car over line on red',c,'v '+c.v.toFixed(1))}s.ln=k;s.ld=d;break}d0+=q.T;if(d0>20)break}
