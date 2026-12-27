@@ -1,0 +1,14 @@
+// Watches the other road users with the picture switched off: red lights, touching, standing still, and room to pass. tools/traffic.mjs
+import {chromium} from 'playwright';const b=await chromium.launch({channel:'chrome',headless:true,args:['--use-angle=metal','--mute-audio']});
+const S=[['Avenue 3','-60,-140',10],['Avenue 1 school','100,-485',8],['Woodlands Square','1035,330',17.6],['Avenue 7','1300,520',19],['Admiralty','2500,700',13]];
+const R=await Promise.all(S.map(async([n,at,h])=>{const p=await(await b.newContext({viewport:{width:320,height:180}})).newPage(),er=[];p.on('pageerror',e=>er.push(e.message.slice(0,200)));await p.goto(`http://localhost:5291/?test=1&menu=0&quality=high&at=${at}&time=${h}&weather=clear`);await p.waitForFunction('window.__g&&__g.ready',null,{timeout:60000});
+ return[n,await p.evaluate(async()=>{const g=__g,f=g.tf;g.hold=true;const me={x:g.car.x,y:-g.car.z,h:g.car.h,v:0,T:{L:4.4,W:1.8}},o={dens:1,lit:0,fx:Math.sin(g.car.h),fy:Math.cos(g.car.h)};me.x+=Math.cos(me.h)*300;const home={x:g.car.x,y:-g.car.z};
+  // the watcher stands far to one side, so nothing on the road is caused by it
+  let t=0,off=0,smp=0,hit=0,hits=new Set,long=0,worst=0,spd=0,n=0,kinds={},ped=0,pedRed=0,cross=0,dbg=[];const st=new Map;me.x=home.x+Math.cos(me.h)*18;me.y=home.y-Math.sin(me.h)*18;me.v=0;const real=me.T;me.T={L:.1,W:.1};
+  for(let i=0;i<12000;i++){t+=.05;g.sig.t=t;f.update(.05,me,g.pp.w,o);g.pp.update(.05,me,f.cars,o);
+   if(i%10===0){for(const w of g.pp.w)if(w.road){ped++;if(w.X?.j>=0&&g.sig.state(w.X.j,w.X.a).walk===0)pedRed++}
+    for(const c of f.cars){n++;spd+=c.v;kinds[c.k]=(kinds[c.k]||0)+1;smp++;for(const e of[-1,1]){if(f.surf(c.x+Math.sin(c.h)*c.T.L*.35+Math.cos(c.h)*.7*e,-(c.y+Math.cos(c.h)*c.T.L*.35-Math.sin(c.h)*.7*e))!==3){off++;break}}
+     const s=st.get(c)||{still:0};s.still=c.v<.2&&c.why!==1&&!(c.blk&&c.blk.v<.2)?s.still+.5:0;st.set(c,s);if(s.still>worst){worst=s.still;if(s.still>20)dbg=[c.k,c.x|0,c.y|0,c.why,c.l.t,c.yt|0]}
+     for(const q of f.cars){if(q.id<=c.id)continue;const dx=q.x-c.x,dy=q.y-c.y;if(dx*dx+dy*dy>200)continue;let z=0;for(const a of[-.35,0,.35])for(const d of[-.35,0,.35]){const x=dx+Math.sin(q.h)*q.T.L*d-Math.sin(c.h)*c.T.L*a,y=dy+Math.cos(q.h)*q.T.L*d-Math.cos(c.h)*c.T.L*a;if(Math.hypot(x,y)<(c.T.W+q.T.W)/2*.8)z=1}if(z){const k=c.id+'_'+q.id;if(!hits.has(k)){hits.add(k);if(hits.size<5)dbg.push([c.k,q.k,c.x|0,c.y|0,c.l.t,q.l.t,c.ghost>0,q.ghost>0].join())}}}}}
+   if(i%2000===0)await new Promise(r=>setTimeout(r))}
+  return{seen:st.size,avgKmh:+(spd/n*3.6).toFixed(1),offRoadPct:+(off/smp*100).toFixed(2),ranRed:f.stat.ran,overlaps:hits.size,unjammed:f.stat.stuck,longestWaitForNoReason:worst,people:g.pp.w.length,pedSamplesOnRoad:ped,onRoadAfterGreenMan:pedRed,kinds,dbg}}),er]}));for(const r of R)console.log(JSON.stringify(r));await b.close();

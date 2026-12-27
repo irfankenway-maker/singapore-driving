@@ -1,0 +1,40 @@
+# Woodlands Drive
+
+A calm, realistic driving game on real roads in Woodlands and Marsiling, Singapore. three.js, runs in a web browser.
+
+**This is a game, not official driving instruction. It is not connected with, or approved by, the Land Transport Authority (LTA) or the Singapore Traffic Police.** Read the current official handbooks before any test.
+
+## Run it
+    npm install
+    npm run dev
+
+Then open http://localhost:5291. To try it on a phone on the same Wi-Fi, run `npx vite --host --port 5291` and open the "Network" address it prints.
+
+## Controls
+W/S pedals, A/D steer, G/F gear (hold the brake), Q/E signal, L lights, R wipers, C view, B radio, P pause. Gamepad and touch also work: see Controls in the game.
+
+## Rebuild the map from raw data
+The raw LTA and OpenStreetMap downloads are not in this repository. [docs/DATA.md](docs/DATA.md) lists where each one comes from.
+
+`tools/export_layers.mjs`, then `.venv/bin/python tools/geom.py`, `tools/names.mjs`, `tools/textures.mjs`, `tools/build.mjs`, `tools/lanes.mjs`. Other vehicles and people: `Blender -b --python tools/traffic.py -- public/data/traffic.glb`. Music: `tools/music.py`, then `tools/encode.sh`. The car: `Blender -b --python tools/car.py -- public/data/car.glb`.
+
+## Checks (silent, need `npm run dev` running)
+- `node tools/drive.mjs`: a test driver does the whole loop
+- `node tools/play.mjs`: real key presses, touch, pause and saving
+- `node tools/signals.mjs`: every junction through full cycles, no conflicting greens (no server needed)
+- `node tools/rules.mjs`: red light, bus lane, braking and frame limit checks
+- `node tools/drive.mjs "traffic=1"`: the same loop in traffic
+- `node tools/traffic.mjs`: watches other road users for ten minutes at five places
+- `node tools/radio.mjs`: stations, pausing and saving, muted
+- `node tools/bench.mjs "Deck 1280x800 high" day`: time per picture
+
+Sources and guesses: [docs/DATA.md](docs/DATA.md). Rules behind the tips: [docs/RULES.md](docs/RULES.md).
+
+## Credits and licences
+- **Road data**: lane lines, arrows, signs, traffic lights, kerbs, lamps, bus stops and covered walkways contain information from Land Transport Authority datasets (LTA DataMall and data.gov.sg), accessed on 27 December 2026 and made available under the terms of the [Singapore Open Data Licence](https://data.gov.sg/open-data-licence).
+- **Map data**: road directions, building outlines, block numbers and rail lines © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under the [Open Database Licence 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The map files in `public/data` made from it are offered under the same licence.
+- **Surface textures**: [ambientCG](https://ambientcg.com), CC0 1.0.
+- **Classical music**: Chopin recordings from the Musopen Complete Chopin Collection, CC0 1.0. **Lofi, Synth and Calm**: original pieces made with code for this game (`tools/music.py`).
+- **Typeface**: Overpass, SIL Open Font Licence 1.1.
+- **Code library**: three.js, MIT licence.
+- Driving tips are in our own words. No handbook text or pictures are included.

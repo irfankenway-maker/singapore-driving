@@ -1,0 +1,2 @@
+import {getDocument} from 'pdfjs-dist/legacy/build/pdf.mjs';import fs from 'node:fs';
+for(const n of ['btt','ftt']){const d=await getDocument({data:new Uint8Array(fs.readFileSync(`raw/handbook/${n}.pdf`)),isEvalSupported:false}).promise;let o='';for(let i=1;i<=d.numPages;i++){const c=await(await d.getPage(i)).getTextContent();o+=`\n=== ${n} pdf page ${i}\n`+c.items.map(x=>x.str+(x.hasEOL?'\n':'')).join('')}fs.writeFileSync(`raw/handbook/${n}.txt`,o)}

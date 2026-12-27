@@ -1,0 +1,45 @@
+// People on the pavements. They keep to real footpaths, wait for the green man, and use the zebra crossings. The walk is worked out in the shader.
+import * as THREE from 'three';import {patch} from './shared.js';
+const SH=['#d9d4c8','#2d4a6b','#7d2f35','#e6c34a','#3f6a4a','#1d1f22','#b9cbd6','#d77f5a','#8a7fae','#f1efe9'],LG=['#1c2230','#2b2a28','#6a6457','#30466b','#14151a'],SK=['#8a5a3c','#b98459','#d3a27c','#6b432b','#c4936b'],HR=['#0e0b0a','#0e0b0a','#1a120e','#5d5a57'],pick=a=>a[Math.random()*a.length|0],C=c=>new THREE.Color(c);
+export class People{
+  constructor(scene,root,X,sig,surf,q){this.X=X;this.sig=sig;this.surf=(x,y)=>surf(x,-y);this.max=q.people;this.w=[];this.on=true;const s=root.getObjectByName('person').geometry,g=new THREE.InstancedBufferGeometry();for(const a of['position','normal','uv'])g.setAttribute(a,s.attributes[a]);g.setAttribute('aM',s.attributes.color);g.setIndex(s.index);
+    const n=this.max+1,A=(k,z)=>{const a=new THREE.InstancedBufferAttribute(new Float32Array(n*z),z);g.setAttribute(k,a);return a};this.a={iS:A('iS',3),iL:A('iL',3),iK:A('iK',3),iH:A('iH',3),iP:A('iP',2)};
+    const m=this.m=new THREE.InstancedMesh(g,patch(new THREE.MeshStandardMaterial({roughness:.8}),{key:'people',vhead:'attribute vec4 aM;attribute vec3 iS,iL,iK,iH;attribute vec2 iP;varying vec3 vCo;vec2 rt(vec2 p,vec2 o,float a){float c=cos(a),s=sin(a);p-=o;return o+vec2(p.x*c-p.y*s,p.x*s+p.y*c);}',
+      vert:`float id=floor(aM.g*16.+.5);vCo=id<10.5?iK:id<11.5?iH:id<12.5?iS:id<13.5?iL:vec3(.03);float pt=floor(abs(uv.x)+.5),sd=sign(uv.x),w=sin(iP.x+(sd>0.?0.:3.14159)),am=iP.y;vec2 q=vec2(-transformed.z,transformed.y);
+       if(pt>.5&&pt<1.5)q=rt(q,vec2(0.,1.37),-w*.55*am+.04);
+       if(pt>2.5)q=rt(q,vec2(0.,.50),-max(0.,sin(iP.x+(sd>0.?0.:3.14159)+1.9))*.95*am);
+       if(pt>1.5)q=rt(q,vec2(0.,.93),w*.48*am);q.y+=abs(cos(iP.x))*.03*am-.03*am;transformed.z=-q.x;transformed.y=q.y;`,head:'varying vec3 vCo;',map:'diffuseColor.rgb=vCo;'}),n);
+    m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.frustumCulled=false;m.receiveShadow=true;m.count=0;scene.add(m);
+    const sg=new THREE.PlaneGeometry(.95,.95).rotateX(-Math.PI/2);this.sh=new THREE.InstancedMesh(sg,new THREE.ShaderMaterial({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6,vertexShader:'varying vec2 u;void main(){u=uv*2.-1.;gl_Position=projectionMatrix*viewMatrix*instanceMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 u;void main(){gl_FragColor=vec4(0.,0.,0.,.5*smoothstep(1.,.1,length(u)));}'}),n);this.sh.frustumCulled=false;this.sh.count=0;scene.add(this.sh);this.M=new THREE.Matrix4;this.q=new THREE.Quaternion;this.p=new THREE.Vector3;this.v1=new THREE.Vector3(1,1,1);this.Y=new THREE.Vector3(0,1,0)}
+  spawn(me,lo,hi,fx,fy,any){const nX=this.X.filter(c=>Math.hypot(c.g[0][0]-me.x,c.g[0][1]-me.y)<hi+10);for(let i=0;i<14;i++){let x,y,X=null;if(Math.random()<.2&&nX.length){const c=X=nX[Math.random()*nX.length|0],e=c.g[Math.random()*2|0];x=e[0]+(Math.random()-.5)*14;y=e[1]+(Math.random()-.5)*14}else{const a=Math.random()*6.283,r=lo+Math.random()*(hi-lo);x=me.x+Math.cos(a)*r;y=me.y+Math.sin(a)*r}
+      const dx=x-me.x,dy=y-me.y,d=Math.hypot(dx,dy);if(d<lo||d>hi||!any&&d<60&&(dx*fx+dy*fy)/d>.3)continue;if(this.surf(x,y)!==1||this.surf(x+.5,y)!==1||this.surf(x-.5,y)!==1&&this.surf(x,y+.5)!==1)continue;
+      this.add(x,y,X);return}}
+  add(x,y,X){const hj=Math.random()<.16,sh=pick(SH);this.w.push({x,y,h:Math.random()*6.283,v:0,sp:1.05+Math.random()*.45,ph:Math.random()*6,st:'walk',cd:Math.random()*3,z:.9+Math.random()*.14,sh:C(sh),lg:C(hj?sh:pick(LG)),sk:C(pick(SK)),hr:C(hj?pick(SH):pick(HR)),bad:0})}
+  // keep one to three people using each crossing near the driver: arrive from out of sight, and make room by dropping the farthest walker
+  direct(me,o){const N=this.X.map(x=>({x,d:Math.hypot((x.g[0][0]+x.g[1][0])/2-me.x,(x.g[0][1]+x.g[1][1])/2-me.y)})).filter(a=>a.d<85).sort((a,b)=>a.d-b.d).slice(0,3);
+    for(const{x}of N){const want=1+(x.g[0][0]*7.3&1);let n=0;if((x.cool||0)>this.T)continue;for(const w of this.w)if(w.X===x&&w.st!=='walk')n++;if(n>=want)continue;
+      for(let i=0;i<10;i++){const e=Math.random()*2|0,p=x.g[e],b=x.g[1-e],L=Math.hypot(p[0]-b[0],p[1]-b[1])||1,a=Math.atan2(p[0]-b[0],p[1]-b[1])+(Math.random()-.5)*2.4,r=2+Math.random()*13,X=p[0]+Math.sin(a)*r,Y=p[1]+Math.cos(a)*r,dx=X-me.x,dy=Y-me.y,d=Math.hypot(dx,dy);
+        if(d<9||d<48&&(dx*o.fx+dy*o.fy)/d>.7||this.surf(X,Y)!==1||this.surf(X+.5,Y)!==1&&this.surf(X,Y+.5)!==1)continue;let dry=true;for(let k=0;k<r-1&&dry;k+=.7)if(this.surf(X+(p[0]-X)*k/r,Y+(p[1]-Y)*k/r)===3)dry=false;if(!dry)continue; // never arrive across another road
+        if(this.w.length>=this.max*o.dens){let k=-1,f=30;this.w.forEach((w,j)=>{const q=Math.hypot(w.x-me.x,w.y-me.y);if(w.st==='walk'&&q>f){f=q;k=j}});if(k<0)return;this.w.splice(k,1)}
+        const c=this.w.length;this.add(X,Y);if(this.w.length>c){const w=this.w[c];w.st='wait';w.X=x;w.e=e;w.wt=0;w.sd=(Math.random()-.5)*1.6;w.h=a+Math.PI;x.cool=this.T+(n+1<want?1:35+Math.random()*25)/Math.max(.4,o.dens)}break}}}
+  update(dt,me,cars,o){if(!this.on){this.m.count=this.sh.count=0;for(const x of this.X)x.busy=x.wait=0;return}this.near=0;
+    if(dt>0){for(const x of this.X){x.busy=x.wait=0;if(x.on)x.on.length=0}
+      for(let i=this.w.length;i--;){const w=this.w[i],d=Math.hypot(w.x-me.x,w.y-me.y);if(d>150||w.bad>4)this.w.splice(i,1)}
+      if((this.dT=(this.dT||0)-dt)<0){this.dT=.8;this.T=(this.T||0)+.8;this.direct(me,o)}
+      if((this.sT=(this.sT||0)-dt)<0){this.sT=.3;if(this.w.length<this.max*o.dens)this.spawn(me,25,120,o.fx,o.fy)}
+      for(const w of this.w){w.cd-=dt;let v=w.sp,h=w.h;w.road=false;
+        if(w.st==='walk'){if(w.cd<0){for(const x of this.X){for(const e of[0,1]){const p=x.g[e];if(Math.hypot(p[0]-w.x,p[1]-w.y)<5){if(Math.random()<.5){w.st='wait';w.X=x;w.e=e;w.wt=0;w.sd=(Math.random()-.5)*1.6}w.cd=6;break}}if(w.st==='wait')break}if(w.st==='walk')w.cd=.6}
+          // follow the pavement: look ahead and take the straightest way that stays on it
+          let ok=false;for(const a of[0,.3,-.3,.7,-.7,1.2,-1.2,1.9,-1.9,2.7,-2.7,3.14]){const q=w.h+a*(w.id2||=Math.random()<.5?1:-1);if(this.surf(w.x+Math.sin(q)*.7,w.y+Math.cos(q)*.7)===1&&this.surf(w.x+Math.sin(q)*1.5,w.y+Math.cos(q)*1.5)===1){h=q;ok=true;break}}if(!ok){w.bad+=dt;v*=.3;h=w.h+2*dt}else w.bad=Math.max(0,w.bad-dt)}
+        else{const x=w.X,p=x.g[w.st==='wait'?w.e:1-w.e],b=x.g[1-w.e],q=x.g[w.e],L=Math.hypot(b[0]-q[0],b[1]-q[1])||1,ux=(b[0]-q[0])/L,uy=(b[1]-q[1])/L,tx=p[0]-uy*w.sd,ty=p[1]+ux*w.sd,d=Math.hypot(tx-w.x,ty-w.y);h=Math.atan2(tx-w.x,ty-w.y);
+          if(w.st==='wait'){w.wt+=dt;if(d<.45){v=0;h=Math.atan2(ux,uy);x.wait++;let go=false;if(x.j>=0){const s=this.sig.state(x.j,x.a);go=s.walk===1&&s.we<6&&L/(w.sp*1.3)<s.wl}else{go=true;for(const c of[me,...cars]){const m=[(q[0]+b[0])/2,(q[1]+b[1])/2],r=Math.hypot(c.x-m[0],c.y-m[1]);if(c.v>1.2&&r<c.v*3.4+4&&(m[0]-c.x)*Math.sin(c.h)+(m[1]-c.y)*Math.cos(c.h)>0)go=false}if(w.wt<1.2)go=false}if(go)w.st='cross'}else if(w.wt>14){w.st='walk';w.cd=8}}
+          else{x.busy++;(x.on||=[]).push(w);w.road=this.surf(w.x,w.y)===3;if(x.j>=0&&this.sig.state(x.j,x.a).walk!==1)v*=1.45;if(d<.6){w.st='walk';w.cd=12;w.h=Math.atan2(ux,uy)+(Math.random()<.5?1.4:-1.4)}
+            // never step into a car: stop short, or step back
+            for(const c of cars)if(c.v>.4){const ex=w.x+Math.sin(h)*1.1-c.x,ey=w.y+Math.cos(h)*1.1-c.y;if(ex*ex+ey*ey<190){const s=Math.sin(c.h),k=Math.cos(c.h),f=ex*s+ey*k,r=Math.abs(ex*k-ey*s);if(f>-c.T.L/2-.4&&f<c.T.L/2+.6+c.v*.9&&r<c.T.W/2+.55){v=0;break}}}
+            const rx=w.x-me.x,ry=w.y-me.y,f=rx*Math.sin(me.h)+ry*Math.cos(me.h),r=rx*Math.cos(me.h)-ry*Math.sin(me.h);if(f>-2.6&&f<3.4+me.v*1.1&&Math.abs(r)<2.6){const side=(Math.sin(h)*Math.cos(me.h)-Math.cos(h)*Math.sin(me.h))*r;if(side<0||Math.abs(r)<.9){v=0;if(me.v>1.5)this.near=1}}}}
+        let dh=Math.atan2(Math.sin(h-w.h),Math.cos(h-w.h));w.h+=dh*Math.min(1,dt*6);w.v+=(v-w.v)*Math.min(1,dt*7);if(Math.abs(dh)>1.2)w.v*=.6;let nx=w.x+Math.sin(w.h)*w.v*dt,ny=w.y+Math.cos(w.h)*w.v*dt;
+        {const rx=nx-me.x,ry=ny-me.y,s=Math.sin(me.h),k=Math.cos(me.h),f=rx*s+ry*k,r=rx*k-ry*s;if(Math.abs(f)<2.75&&Math.abs(r)<1.4){const p=(1.4-Math.abs(r))*Math.sign(r||1);nx+=k*p;ny-=s*p;w.v=1.6;if(me.v>1)this.near=2}}
+        w.x=nx;w.y=ny;w.ph+=w.v*dt*4.3/w.z}}
+    let i=0;const a=this.a;for(const w of this.w){if(i>=this.max)break;this.q.setFromAxisAngle(this.Y,-w.h);this.p.set(w.x,w.road?.01:.14,-w.y);this.v1.setScalar(w.z);this.M.compose(this.p,this.q,this.v1);this.m.setMatrixAt(i,this.M);this.p.y+=.02;this.M.compose(this.p,this.q,this.v1);this.sh.setMatrixAt(i,this.M);a.iS.setXYZ(i,w.sh.r,w.sh.g,w.sh.b);a.iL.setXYZ(i,w.lg.r,w.lg.g,w.lg.b);a.iK.setXYZ(i,w.sk.r,w.sk.g,w.sk.b);a.iH.setXYZ(i,w.hr.r,w.hr.g,w.hr.b);a.iP.setXY(i,w.ph%6.2832,Math.min(1,w.v/1.1));i++}
+    this.m.count=this.sh.count=i;this.m.instanceMatrix.needsUpdate=this.sh.instanceMatrix.needsUpdate=true;for(const k in a)a[k].needsUpdate=true}
+}
