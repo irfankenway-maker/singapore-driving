@@ -1,0 +1,31 @@
+# Builds the Steam Deck file. When the version in desktop/package.json is new, it also publishes that version on the releases page.
+name: Steam Deck download
+on:
+  push:
+    branches: [main]
+concurrency: deck
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci && node --test desktop/art.test.mjs
+      - run: npm ci && npm run build
+        working-directory: desktop
+      - name: Start it, drive and listen, with a made-up controller
+        run: |
+          sudo apt-get update && sudo apt-get install -y xvfb
+          mkdir -p "$RUNNER_TEMP/t/game" && cp desktop/out/Woodlands-Drive-SteamDeck.AppImage "$RUNNER_TEMP/t/game/"
+          node tools/deck.mjs "$RUNNER_TEMP/t/game/Woodlands-Drive-SteamDeck.AppImage" "$RUNNER_TEMP/t"
+      - name: Publish a new version
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          V="v$(node -p "require('./desktop/package.json').version")"
+          if gh release view "$V" >/dev/null 2>&1; then echo "$V is already out."; exit 0; fi
+          gh release create "$V" desktop/out/Woodlands-Drive-SteamDeck.AppImage --draft --target "$GITHUB_SHA" --title "Woodlands Drive ${V#v}" --notes-file desktop/NOTES.md
+          gh release edit "$V" --draft=false --latest

@@ -45,3 +45,4 @@ summary{font-size:19px;font-weight:700;padding:13px 0 7px;cursor:pointer;min-hei
 body.t .tip{top:calc(var(--st) + 4px);bottom:auto;left:calc(var(--sl) + 4px);transform:translate(0,-14px);width:calc(50vw - 178px - var(--sl));max-width:none;text-align:left;padding:7px 11px 5px;background:#0c1815d9}body.t .tip.on{transform:none}body.t .tip b{font-size:14.5px}body.t .tip span{font-size:12.5px;line-height:1.25}
 body.t .wheel svg{opacity:.5}body.t .wheel{width:min(38vh,160px)}
 #brk::before{background:repeating-linear-gradient(#ff8d7f 0 4px,#0000 4px 13px)}#gas::before{background:repeating-linear-gradient(#5fe0a0 0 4px,#0000 4px 13px)}#brk{background:linear-gradient(#5a1f1ad9,#2a100ee6)}#gas{background:linear-gradient(#17573ad9,#0b2a1ce6)}body.t #brk{right:calc(var(--sr) + 96px)}
+[hidden]{display:none!important}

@@ -1,6 +1,8 @@
 node_modules/
 raw/
 dist/
+desktop/app/
+desktop/out/
 shots/
 .DS_Store
 .venv/

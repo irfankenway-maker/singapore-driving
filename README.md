@@ -4,6 +4,10 @@ A calm, realistic driving game on real roads in Woodlands and Marsiling, Singapo
 
 **This is a game, not official driving instruction. It is not connected with, or approved by, the Land Transport Authority (LTA) or the Singapore Traffic Police.** Read the current official handbooks before any test.
 
+## Play
+- **Phone or computer:** https://singapore-driving.vercel.app
+- **Steam Deck:** download `Woodlands-Drive-SteamDeck.AppImage` from the [latest release](https://github.com/irfankenway-maker/singapore-driving/releases/latest). The steps are on that page, and the game keeps itself up to date.
+
 ## Run it
     npm install
     npm run dev
@@ -26,6 +30,7 @@ The raw LTA and OpenStreetMap downloads are not in this repository. [docs/DATA.m
 - `node tools/drive.mjs "traffic=1"`: the same loop in traffic
 - `node tools/traffic.mjs`: watches other road users for ten minutes at five places
 - `node tools/radio.mjs`: stations, pausing and saving, muted
+- `node tools/deck.mjs FILE.AppImage FOLDER`: opens the Steam Deck file (made by `npm run build` in `desktop/`) and drives it with a made-up controller
 - `node tools/bench.mjs "Deck 1280x800 high" day`: time per picture
 
 Sources and guesses: [docs/DATA.md](docs/DATA.md). Rules behind the tips: [docs/RULES.md](docs/RULES.md).
