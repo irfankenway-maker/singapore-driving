@@ -35,6 +35,8 @@ Asphalt031, Asphalt023S, Concrete034, Grass001, PaintedPlaster017, Bark012. Leav
 - Height of 757 of the 1898 buildings with no level count in OpenStreetMap
 - Building colours, fronts and which side has the corridor
 - Wording on green direction signs, and 53 signs left out because their face is unclear
+- Sat-nav: how long each stretch takes, the curve of U-turns through the middle of the road, and where the driving line runs on side roads the other traffic does not use. Routes follow OpenStreetMap's turn bans and LTA's signs; a sign missing from the data is missing here too
+- Which painted parking space each place's route ends at
 - Flat ground: no height data was used
 - MRT station, overhead bridge and bus shelter shapes, lamp types, width of road humps
 - Lights for two sides of the Avenue 2 and Avenue 7 junction: the data shows none there, so they were added

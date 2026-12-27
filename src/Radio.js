@@ -15,6 +15,8 @@ export class Radio{
   sync(paused,inside=true){if(!this.wire())return;const s=this.station,n=this.au.ctx.currentTime;if(s!==this.st){const old=this.st;if(old!=='off'){(this.pos||={})[old]=this.el.currentTime}this.g.gain.cancelScheduledValues(n);this.g.gain.setTargetAtTime(0,n,.05);this.st=s;clearTimeout(this.tm);this.tm=setTimeout(()=>{if(s==='off'){this.el.pause();this.now=null;return}if(this.i[s]===undefined)this.i[s]=Math.random()*TRACKS[s].length|0;this.load(s,this.pos?.[s]||0);this.level()},220);return}
     if(paused!==this.pz){this.pz=paused;if(s!=='off'){if(paused){this.g.gain.setTargetAtTime(0,n,.12);clearTimeout(this.pt);this.pt=setTimeout(()=>this.pz&&this.el.pause(),600)}else{this.play();this.level()}}}else if(this.blocked&&!paused&&s!=='off'){this.blocked=false;this.play()}
     if(inside!==this.ins){this.ins=inside;this.lp.frequency.setTargetAtTime(inside?9500:900,n,.15);this.level()}}
-  level(){if(this.g&&!this.pz)this.g.gain.setTargetAtTime(+this.S.mvol*(this.ins===false?.35:1),this.au.ctx.currentTime,.25)}
+  level(){if(this.g&&!this.pz)this.g.gain.setTargetAtTime(+this.S.mvol*(this.ins===false?.35:1)*(this.dk?.25:1),this.au.ctx.currentTime,.25)}
+  // softer while the sat-nav speaks
+  duck(v){this.dk=v;this.level()}
   cycle(d=1){const i=STATIONS.findIndex(s=>s[0]===this.station);this.S.radio=STATIONS[(i+d+STATIONS.length)%STATIONS.length][0]}
 }
