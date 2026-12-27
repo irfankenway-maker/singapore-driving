@@ -1,0 +1,22 @@
+// Parked cars and people standing about -> public/data/busy.json
+// Real: the car park lanes (OpenStreetMap), bus stops (LTA), stations and blocks. GUESSED: every bay, which bays are full, who stands where.
+import fs from 'node:fs';import sharp from 'sharp';
+const L=JSON.parse(fs.readFileSync('raw/layers.json')),G=JSON.parse(fs.readFileSync('raw/geom.json')),W=JSON.parse(fs.readFileSync('public/data/world.json'));
+const im=await sharp('raw/surf.png').raw().toBuffer({resolveWithObject:true}),SW=im.info.width,SC=im.info.channels,[X0,,,Y1]=G.ext;const surf=(x,y)=>{const i=(x-X0)*2|0,j=(Y1-y)*2|0;return i<0||j<0||i>=SW||j>=im.info.height?9:Math.round(im.data[(j*SW+i)*SC]/60)};
+let sd=9;const R=()=>(sd=(sd*16807)%2147483647)/2147483647,rd=v=>Math.round(v*100)/100;
+const grid=(P,c)=>{const m=new Map;for(const p of P){const k=(p[0]/c|0)+','+(p[1]/c|0);m.has(k)?m.get(k).push(p):m.set(k,[p])}return(x,y,r)=>{for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const p of m.get(((x/c|0)+i)+','+((y/c|0)+j))||[])if(Math.hypot(p[0]-x,p[1]-y)<r)return true;return false}};
+const things=grid([...W.trees.map(t=>[t[0],t[1]]),...G.lamps.map(t=>[t[0],t[1]]),...W.posts.map(p=>[p[0],-p[1]]),...G.signs.map(s=>s.p)],10);
+// ---- bays both sides of every open-air car park lane
+const sv=[];for(const w of L.ways)if(w.t.highway==='service'&&w.t.tunnel!=='yes'&&w.t.bridge!=='yes')for(let i=1;i<w.g.length;i++)sv.push([w,...w.g[i-1],...w.g[i]]);
+const dseg=(x,y,a,b,c,d)=>{const u=c-a,v=d-b,t=Math.max(0,Math.min(1,((x-a)*u+(y-b)*v)/(u*u+v*v||1)));return Math.hypot(x-a-t*u,y-b-t*v)};
+const bays=[],cell=new Map;const clash=(x,y)=>{for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const b of cell.get(((x/6|0)+i)+','+((y/6|0)+j))||[])if(Math.hypot(b[0]-x,b[1]-y)<2.45)return true;return false};
+for(const w of L.ways){if(w.t.service!=='parking_aisle'||w.t.tunnel==='yes')continue;for(let i=1;i<w.g.length;i++){const[a,b]=w.g[i-1],[c,d]=w.g[i],l=Math.hypot(c-a,d-b),ux=(c-a)/l,uy=(d-b)/l;if(l<7)continue;const near=sv.filter(s=>Math.min(s[1],s[3])<Math.max(a,c)+12&&Math.max(s[1],s[3])>Math.min(a,c)-12&&Math.min(s[2],s[4])<Math.max(b,d)+12&&Math.max(s[2],s[4])>Math.min(b,d)-12&&!(s[0]===w&&s[1]===a&&s[2]===b));
+ for(const sg of[1,-1])for(let s=3;s<l-2.4;s+=2.5){const x=a+ux*s+uy*sg*5.45,y=b+uy*s-ux*sg*5.45,nx=uy*sg,ny=-ux*sg;let ok=true;for(const u of[-2.45,-.8,.8,2.45])for(const v of[-1.2,0,1.2]){const q=surf(x+nx*u+ux*v,y+ny*u+uy*v);if(!(q===0||q===2||q===1&&u>2))ok=false}
+  if(!ok||clash(x,y)||[-2,0,2].some(u=>things(x+nx*u,y+ny*u,1.5))||near.some(q=>dseg(x-nx*1.2,y-ny*1.2,q[1],q[2],q[3],q[4])<4.4||dseg(x+nx*1.8,y+ny*1.8,q[1],q[2],q[3],q[4])<3.4))continue;
+  const full=R()<.74,back=R()<.42,k=full?(q=>q<.38?1:q<.6?2:q<.78?3:q<.93?4:5)(R()):0,h=Math.atan2(nx,ny)+(back?Math.PI:0);const B=[rd(x+nx*(R()-.5)*.3),rd(y+ny*(R()-.5)*.3),rd(h),k,R()*11|0];bays.push(B);const K=(x/6|0)+','+(y/6|0);cell.has(K)?cell.get(K).push(B):cell.set(K,[B])}}}
+// ---- people standing: [x,y,heading,kind 0 bus stop 1 station 2 block, order]
+const idle=[],free=(x,y,r=.75)=>surf(x,y)===1&&surf(x+.4,y)===1&&surf(x-.4,y)===1&&surf(x,y+.4)===1&&surf(x,y-.4)===1&&!things(x,y,.6)&&!idle.some(p=>Math.abs(p[0]-x)<r&&Math.abs(p[1]-y)<r);const add=(x,y,h,k,o)=>idle.push([rd(x),rd(y),rd(h),k,o]);
+for(const s of G.stops){const[x,y]=s.p,dx=s.q[0]-x,dy=s.q[1]-y,m=Math.hypot(dx,dy)||1,nx=dx/m,ny=dy/m;let n=0;for(let t=0;t<90&&n<7;t++){const u=(R()-.5)*11,v=(R()-.6)*2.6,X=x-ny*u+nx*v,Y=y+nx*u+ny*v;if(free(X,Y,.8))add(X,Y,Math.atan2(nx,ny)+(R()-.5)*1.5,0,n++)}}
+for(const b of G.B)if(b.k==='station'&&b.nm){const c=b.o.reduce((a,p)=>[a[0]+p[0]/b.o.length,a[1]+p[1]/b.o.length],[0,0]);let n=0;for(let t=0;t<900&&n<34;t++){const p=b.o[R()*b.o.length|0],X=p[0]+(R()-.5)*50,Y=p[1]+(R()-.5)*50;if(free(X,Y,1.1)){add(X,Y,Math.atan2(c[0]-X,c[1]-Y)+(R()-.5)*3,1,n++)}}}
+for(const b of G.B)if(b.k==='hdb'&&b.o.length>3){for(let g=0;g<2;g++)for(let t=0;t<14;t++){const i=R()*b.o.length|0,p=b.o[i],q=b.o[(i+1)%b.o.length],l=Math.hypot(q[0]-p[0],q[1]-p[1]);if(l<8)continue;const u=2+R()*(l-4),ux=(q[0]-p[0])/l,uy=(q[1]-p[1])/l,X=p[0]+ux*u+uy*1.5,Y=p[1]+uy*u-ux*1.5;if(!free(X,Y))continue;const a=Math.atan2(ux,uy);add(X,Y,a,2,g);if(R()<.7&&free(X+ux*1.05,Y+uy*1.05,.7))add(X+ux*1.05,Y+uy*1.05,a+Math.PI,2,g);break}}
+fs.writeFileSync('public/data/busy.json',JSON.stringify({bays,idle}));console.log('bays',bays.length,'full',bays.filter(b=>b[3]).length,'standing',idle.length,[0,1,2].map(k=>idle.filter(i=>i[3]===k).length),(fs.statSync('public/data/busy.json').size/1e3|0)+' kB');

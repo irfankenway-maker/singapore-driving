@@ -29,6 +29,7 @@ The raw LTA and OpenStreetMap downloads are not in this repository. [docs/DATA.m
 - `node tools/rules.mjs`: red light, bus lane, braking and frame limit checks
 - `node tools/drive.mjs "traffic=1"`: the same loop in traffic
 - `node tools/traffic.mjs`: watches other road users for ten minutes at five places
+- `node tools/lawful.mjs`: watches every car and person at ten places, day, peak and night, and counts each broken rule
 - `node tools/radio.mjs`: stations, pausing and saving, muted
 - `node tools/deck.mjs FILE.AppImage FOLDER`: opens the Steam Deck file (made by `npm run build` in `desktop/`) and drives it with a made-up controller
 - `node tools/bench.mjs "Deck 1280x800 high" day`: time per picture

@@ -7,8 +7,8 @@ export class Car{
   step(dt,c){// c: throttle, brake 0..1, steer -1..1, wet 0..1
     const fw=this.gear==='R'?-1:this.gear==='D'?1:0,v=this.v,av=Math.abs(v),grip=1-.28*c.wet;let a=0;
     if(this.gear==='P'){this.v=0;a=0}else{
-      const top=fw>0?1:.28,pw=c.throttle*top;if(fw){const F=Math.min(2.25,36/Math.max(av,3));a+=fw*F*Math.pow(pw,1.5);const creep=1.75;if(fw*v<creep&&c.brake<.12)a+=fw*(creep-fw*v)*.75}
-      a-=v*.022+Math.sign(v)*v*v*.0011+(fw&&c.throttle<.03?Math.sign(v)*Math.min(.45,av*.09):0);const rough=this.ground<2?1:0;if(rough)a-=Math.sign(v)*Math.min(2.2,av*.55);
+      const top=fw>0?1:.28,pw=c.throttle*top;if(fw){const F=Math.min(2.25,36/Math.max(av,3));a+=fw*F*Math.pow(pw,1.5);const creep=1.75;/* fades out as the brake goes on, so nothing jumps when it lifts */if(fw*v<creep)a+=fw*(creep-fw*v)*.75*cl(1-c.brake/.3,0,1)}
+      a-=v*.022+Math.sign(v)*v*v*.0011+(fw?Math.sign(v)*Math.min(.45,av*.09)*cl(1-c.throttle/.08,0,1):0);const rough=this.ground<2?1:0;if(rough)a-=Math.sign(v)*Math.min(2.2,av*.55);
       const b=Math.pow(c.brake,1.35)*7.6*(1-.5*c.wet);if(b>0){const n=v+a*dt;this.v=Math.abs(n)<=b*dt?0:n-Math.sign(n)*b*dt}else this.v=v+a*dt;this.v=cl(this.v,-6,33)}
     const real=(this.v-v)/dt;this.acc+=(real-this.acc)*Math.min(1,dt*7);
     const lim=cl(.62/(1+av*av*.011),.045,.62),want=c.steer*lim,rate=(c.analog?3.2:1.15)/(1+av*.05);this.st+=cl(want-this.st,-rate*dt,rate*dt);

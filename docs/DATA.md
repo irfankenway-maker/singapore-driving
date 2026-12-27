@@ -17,6 +17,8 @@ Classical: Musopen, The Complete Chopin Collection, CC0 1.0 (https://archive.org
 Asphalt031, Asphalt023S, Concrete034, Grass001, PaintedPlaster017, Bark012. Leaves, signs, road markings, HDB fronts and the car are drawn or modelled by scripts in `tools/`.
 
 ## Facts checked against the data
+- No-left-turn, no-right-turn and no-straight-on signs in OpenStreetMap: 57 ways through junctions are closed to traffic for them
+- LTA bollards inside the map are solid
 - Woodlands Avenue 3 is 60 km/h, mostly three lanes each way. Woodlands Avenue 1 here is 40 km/h. Streets 11, 12, 31 and 32 are 50 km/h.
 - Woodlands Avenue 2, east of this stage, is the road that leads onto the SLE.
 - The map is 4.2 by 2 km, from Marsiling and Admiralty Road to Admiralty MRT: 82 km of mapped carriageway (each side of a divided road counted), 67 named roads, 89 junctions with traffic lights.
@@ -26,6 +28,9 @@ Asphalt031, Asphalt023S, Concrete034, Grass001, PaintedPlaster017, Bark012. Leav
 - Public holidays: the bus lane tip knows weekdays and weekends, but not public holidays
 - When pedestrians get a green man (only while that road's own traffic is held at red)
 - Traffic light timing and phase order, and which approach a right-turn arrow serves
+- How long the green man lasts. The flashing time is the crossing's length at 1.2 m/s, and the car phases follow from it
+- Every parked car and painted bay in the open car parks (they are placed along OpenStreetMap's car park lanes), and who stands waiting at bus stops, stations and blocks
+- Which corners buses and lorries use. They keep off corners where, by calculation, a wheel would touch the kerb or the wrong side of the road
 - Tree positions on verges, tree species and size
 - Height of 757 of the 1898 buildings with no level count in OpenStreetMap
 - Building colours, fronts and which side has the corridor
@@ -33,5 +38,5 @@ Asphalt031, Asphalt023S, Concrete034, Grass001, PaintedPlaster017, Bark012. Leav
 - Flat ground: no height data was used
 - MRT station, overhead bridge and bus shelter shapes, lamp types, width of road humps
 - Lights for two sides of the Avenue 2 and Avenue 7 junction: the data shows none there, so they were added
-- How many cars and people are about at each hour, what they look like, and which way they go. Their lanes come from the real road lines, but lane changes only happen where roads widen or narrow
+- How many cars and people are about at each hour, what they look like, and which way they go. Their lanes come from the real road lines. Lane changes are rare: mostly where roads widen or narrow, and out of bus lanes in their hours
 - One field near Marsiling MRT had a missing kerb, so the road edge there is drawn from lane lines
