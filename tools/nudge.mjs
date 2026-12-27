@@ -1,0 +1,12 @@
+// Last step for the lanes: where a lane's line strays onto the pavement or grass, slide it back onto the tarmac, with a long gentle taper either side. Run after lanes.mjs and before nav.mjs.  DRY=1 only reports.
+import fs from 'node:fs';import sharp from 'sharp';
+const F='public/data/lanes.json',J=JSON.parse(fs.readFileSync(F)),g=JSON.parse(fs.readFileSync('raw/geom.json')),[X0,Y0,X1,Y1]=g.ext,I=await sharp('raw/surf.png').raw().toBuffer({resolveWithObject:true}),W=I.info.width,C=I.info.channels;
+const surf=(x,y)=>{const i=(x-X0)*2|0,j=(Y1-y)*2|0;return i<0||j<0||i>=W||j>=I.info.height?0:Math.round(I.data[(j*W+i)*C]/60)},ok=(x,y)=>surf(x,y)===3,ST=4,K=.055;
+const N=new Map,A=[];let off=0,big=0;
+J.L.forEach((l,i)=>{const p=[];for(let k=0;k<l.g.length;k+=2)p.push([l.g[k],l.g[k+1]]);const q=[];let at=0;for(let k=0;k<p.length-1;k++){const a=p[k],b=p[k+1],n=Math.hypot(b[0]-a[0],b[1]-a[1]),m=Math.max(1,Math.ceil(n/ST));for(let u=0;u<m;u++)q.push([a[0]+(b[0]-a[0])*u/m,a[1]+(b[1]-a[1])*u/m,at+n*u/m]);at+=n}q.push([...p.at(-1),at]);
+ for(let k=0;k<q.length;k++){const a=q[Math.max(0,k-1)],b=q[Math.min(q.length-1,k+1)],n=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=(b[1]-a[1])/n,ny=-(b[0]-a[0])/n,c=q[k];c[3]=nx;c[4]=ny;c[5]=0;const f=s=>[-.7,0,.7].every(w=>ok(c[0]+nx*(s+w),c[1]+ny*(s+w)));if(!f(0)&&!l.j){let L=99,R=99;for(let s=.25;s<=3.6;s+=.25){if(R>9&&f(s))R=s;if(L>9&&f(-s))L=s}/* road on both sides means it sits on the divider: traffic keeps left of that */if(L<9&&L<=R*3+1)c[5]=-L;else if(R<9)c[5]=R}if(!ok(c[0],c[1]))off++;if(Math.abs(c[5])>2)big++}
+ A.push(q)});
+const key=c=>c[0].toFixed(1)+','+c[1].toFixed(1);let ch=1,it=0;while(ch&&it++<60){ch=0;for(const q of A){for(const e of[q[0],q.at(-1)]){const v=N.get(key(e))||0;if(Math.abs(v)>Math.abs(e[5])+.01){e[5]=v;ch++}else if(Math.abs(e[5])>Math.abs(v)+.01){N.set(key(e),e[5]);ch++}}
+ for(const[a,b,d]of[[1,q.length,-1],[q.length-2,-1,1]])for(let k=a;k!==b;k-=d){const o=q[k+d],c=q[k],w=Math.sign(o[5])*Math.max(0,Math.abs(o[5])-K*Math.abs(c[2]-o[2]));if(Math.abs(w)>Math.abs(c[5])+.01){c[5]=w;ch++}}}}
+let moved=0,left=0,m=0;A.forEach((q,i)=>{if(!q.some(c=>Math.abs(c[5])>.02))return;moved++;const l=J.L[i],o=[];for(const c of q){m=Math.max(m,Math.abs(c[5]));o.push(+(c[0]+c[3]*c[5]).toFixed(2),+(c[1]+c[4]*c[5]).toFixed(2))}for(let k=0;k<o.length;k+=2)if(!ok(o[k],o[k+1]))left++;l.g=o});
+console.log('points off the tarmac',off,'needing over 2 m',big,'lanes moved',moved,'largest',m.toFixed(2),'still off',left,'passes',it);if(!process.env.DRY)fs.writeFileSync(F,JSON.stringify(J));

@@ -25,6 +25,10 @@ Asphalt031, Asphalt023S, Concrete034, Grass001, PaintedPlaster017, Bark012. Leav
 - 96.1% of the length of mapped road centrelines falls on the road surface built from LTA kerbs. The rest runs a metre or so beside it where OpenStreetMap draws the line at the edge.
 
 ## Guessed, because the data does not say
+- Landmarks (`tools/landmarks.mjs`): the buildings stand on their real outlines, but colours, bands, arches, the minaret's height and place, the garden steps, the lookout tower, the dragon, the dinosaurs and where each name sign hangs are my own simple versions. Names are plain text; no logo or shop artwork is used, and no place is connected with this game.
+- Stopping places (`tools/stops.mjs`): the nearest marked space or kerb without yellow or zigzag lines, away from junctions, crossings and bus stops. Which spaces are open to visitors in real life is not known, so follow the signs there.
+- Lanes (`tools/nudge.mjs`): where a computed lane ran over a kerb or divider it is moved back onto the tarmac.
+- The reasons for each trip, the people in them and their opening times are made up.
 - Public holidays: the bus lane tip knows weekdays and weekends, but not public holidays
 - When pedestrians get a green man (only while that road's own traffic is held at red)
 - Traffic light timing and phase order, and which approach a right-turn arrow serves

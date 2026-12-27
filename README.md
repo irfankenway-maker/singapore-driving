@@ -20,13 +20,14 @@ W/S pedals, A/D steer, G/F gear (hold the brake), Q/E signal, L lights, R wipers
 ## Rebuild the map from raw data
 The raw LTA and OpenStreetMap downloads are not in this repository. [docs/DATA.md](docs/DATA.md) lists where each one comes from.
 
-`tools/export_layers.mjs`, then `.venv/bin/python tools/geom.py`, `tools/names.mjs`, `tools/textures.mjs`, `tools/build.mjs`, `tools/lanes.mjs`, `tools/nav.mjs`, `tools/places.mjs`. Run `tools/build.mjs` once more at the end: it moves posts out of the driving lines the later steps make. The places are listed in [docs/PLACES.md](docs/PLACES.md). Other vehicles and people: `Blender -b --python tools/traffic.py -- public/data/traffic.glb`. Music: `tools/music.py`, then `tools/encode.sh`. The car: `Blender -b --python tools/car.py -- public/data/car.glb`.
+`tools/export_layers.mjs`, then `.venv/bin/python tools/geom.py`, `tools/names.mjs`, `tools/textures.mjs`, `tools/build.mjs`, `tools/lanes.mjs`, `tools/nudge.mjs`, `tools/nav.mjs`, `tools/places.mjs`, `tools/stops.mjs`. Run `tools/build.mjs` once more at the end: it moves posts out of the driving lines the later steps make. The places are listed in [docs/PLACES.md](docs/PLACES.md). Other vehicles and people: `Blender -b --python tools/traffic.py -- public/data/traffic.glb`. Music: `tools/music.py`, then `tools/encode.sh`. The car: `Blender -b --python tools/car.py -- public/data/car.glb`.
 
 ## Checks (silent, need `npm run dev` running)
 - `node tools/drive.mjs`: a test driver does the whole loop
 - `node tools/play.mjs`: real key presses, touch, pause and saving
 - `node tools/routes.mjs 200`: plans random trips and checks every join, one-way street, U-turn and bus lane (no server needed)
 - `node tools/follow.mjs`: a test driver follows the sat-nav on six trips, then misses a turn on purpose
+- `node tools/trips.mjs`: a test driver finishes all 52 trips, parks and chooses P
 - `node tools/signals.mjs`: every junction through full cycles, no conflicting greens (no server needed)
 - `node tools/rules.mjs`: red light, bus lane, braking and frame limit checks
 - `node tools/drive.mjs "traffic=1"`: the same loop in traffic
