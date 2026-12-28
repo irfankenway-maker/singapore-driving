@@ -26,3 +26,15 @@ These tips are the game's own guidance and do not cite a page: "Hold the brake, 
 Handbooks change. Check the current edition before a real test.
 
 The expressway tips (joining, keeping left, overtaking, leaving) are general good practice in our own words, resting on the keep-left rule above. Read the official Final Theory handbook for the full rules.
+
+## Lessons, questions and mock tests
+
+Each question in `src/learndata.js` ends with where its rule is: B is the page in *Basic Theory of Driving*, F the page in *Final Theory of Driving*, D the page below. Signs are our own drawings. Every page number was looked up again in both handbooks on 28 December 2026.
+
+- **Demerit points from 1 January 2027 (D)**: suspension at 18 points within 24 months (24 before), and new drivers lose the licence at 12 points in the first year (13 before). Singapore Police Force, 31 July 2026: https://www.police.gov.sg/media-hub/news/2026/07/20260731_tightening_of_the_driver_improvement_points
+- The handbooks we used were printed before the 2027 change, so where they give other demerit limits, the police page above is the one the game follows.
+- **Bus lane hours**: Monday to Friday, 7.30 to 9.30 am and 5 to 8 pm, not on public holidays. OneMotoring, driving rules.
+- **Penalties in force**: https://www.police.gov.sg/Knowledge-Hub/Traffic/Traffic-Matters/Penalties-for-Traffic-Offences
+- **Mock driving test**: the Final Theory handbook (page 108) says the real test gives 2 to 10 points for a mistake, and that a serious mistake ends it. It does not give the points for each mistake or the total allowed. The points on our sheet and our limit of 18 are the game's own.
+- **Mock theory test**: 20 questions, 18 right to pass, no clock. This is the game's own format, not the official one.
+- What we could not confirm on an official page: how many questions the real theory tests have, their pass marks, and the exact limit in the practical test.

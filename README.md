@@ -8,6 +8,9 @@ A calm, realistic driving game on real roads in Singapore: Woodlands, Marsiling,
 - **Phone or computer:** https://singapore-driving.vercel.app
 - **Steam Deck:** download `Woodlands-Drive-SteamDeck.AppImage` from the [latest release](https://github.com/irfankenway-maker/singapore-driving/releases/latest). The steps are on that page, and the game keeps itself up to date.
 
+## Learn
+Learn, on the title and pause menus, has eight short lessons on real roads, 63 questions with a reason for every answer, a mock theory test and a mock driving test. The tests, their points and their pass marks are the game's own, not the official ones. Progress stays on the device, and a lesson can be stopped and carried on later.
+
 ## Run it
     npm install
     npm run dev

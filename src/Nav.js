@@ -92,6 +92,7 @@ export class Nav{
     const end=pt(Q[R.legs[e].q],R.legs[e].b,{}),w=Q[R.legs[i].q].t;return row.map(r=>{const t=new Set;let ok=0;for(const j of r.q.n){const z=Q[j];t.add(z.t);if(z.t===w){const m=pt(z,z.T,{});if(Math.hypot(m.x-end.x,m.y-end.y)<16||e>i)ok=1}}return{t:[...t].sort().map(k=>'slr'[k]).join('')||'s',ok:ok||r.q===q?1:0,me:r.q===q?1:0}})}
   // where along the route somebody is. Returns metres off it too
   track(R,x,y,d0){const P=R.P,D=R.D;let b=null;let k=1;while(k<D.length-1&&D[k]<d0-25)k++;for(;k<D.length&&D[k-1]<d0+90;k++){const ax=P[2*k-2],ay=P[2*k-1],dx=P[2*k]-ax,dy=P[2*k+1]-ay,l=D[k]-D[k-1]||1e-6,t=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/l/l)),px=x-ax-dx*t,py=y-ay-dy*t,e=Math.hypot(px,py),c=e+Math.abs(D[k-1]+t*l-d0)*.02;if(!b||c<b.c)b={c,d:D[k-1]+t*l,off:e,h:Math.atan2(dx,dy)}}return b||{d:d0,off:0,h:0}}
+  z(q,s){return hAt(this.Q[q],s)}
   pos(R,d,o={}){const D=R.D,P=R.P;let a=0,b=D.length-1;while(b-a>1){const m=a+b>>1;D[m]<=d?a=m:b=m}const l=D[b]-D[a]||1e-6,t=Math.max(0,Math.min(1,(d-D[a])/l));o.x=P[2*a]+(P[2*b]-P[2*a])*t;o.y=P[2*a+1]+(P[2*b+1]-P[2*a+1])*t;o.h=Math.atan2(P[2*b]-P[2*a],P[2*b+1]-P[2*a+1]);return o}
   legAt(R,d){let i=0;while(i+1<R.legs.length&&R.legs[i+1].d<=d)i++;return i}
   left(R,d){const i=this.legAt(R,d),l=R.legs[i],n=i+1<R.legs.length?R.legs[i+1].sec:R.sec,f=(d-l.d)/Math.max(.5,l.e-l.d);return Math.max(0,R.sec-l.sec-(n-l.sec)*Math.min(1,f))}
