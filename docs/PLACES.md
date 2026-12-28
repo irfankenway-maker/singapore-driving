@@ -59,6 +59,14 @@ Every place comes from OpenStreetMap (© OpenStreetMap contributors, ODbL). The 
 |---|---|---|
 | Fu Shan Garden | marked parking space | https://www.littledayout.com/fu-shan-garden-dinosaurs-playground-woodlands-street-81/ |
 
+## Long drives
+| Place | Where the route ends | Second source |
+|---|---|---|
+| Toa Payoh Lorong 8 Market | no marked space nearby, stop where it is allowed | https://www.hdb.gov.sg/residential/where2shop/explore/toa-payoh/blocks-211-212-lorong-8-toa-payoh |
+| Braddell MRT | no marked space nearby, stop where it is allowed | https://eatbook.sg/toa-payoh-west-food/ |
+| Muhajirin Mosque | no marked space nearby, stop where it is allowed | https://www.muis.gov.sg/community/mosque/mosque-directory/muhajirin/ |
+| Seu Teck Sean Tong | no marked space nearby, stop where it is allowed | https://www.roots.gov.sg/places/places-landing/places/landmarks/toa-payoh-heritage-trail/toa-payoh-seu-teck-sean-tong |
+
 ## Not confirmed
 Looked for, but no second source clearly says they are open: Admiralty Place, The Woodgrove, Woodlands North Plaza, FairPrice, Sheng Siong, Woodgrove Cafe, Al-iman, Cal-Ameen, Mr Teh Tarik Cartel, Sakura International Buffet Restaurant, Woodlands Community Club, Woodlands Sports Hall, Esso, BW Monastery, Mandai Tekong Park, Vista Park. They stay on the map because OpenStreetMap has them. Every other place on the map (212 in all) comes from OpenStreetMap only.
 

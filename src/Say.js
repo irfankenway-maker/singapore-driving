@@ -1,12 +1,12 @@
 // Spoken directions. Each one is a list of short pieces plus a street or place name, so the same pieces can be recorded later for devices that have no voice of their own.
 export const LINES={start:'Let’s go.',head:'You are on',in:'In',then:'then',reroute:'Finding another way.',arrived:'You have arrived at',willArrive:'you will arrive.',stop:'You have reached your stop,',added:'Added a stop at',leftLane:'Keep to the left lane.',leftLanes:'Use the left lanes.',rightLane:'Keep to the right lane.',rightLanes:'Use the right lanes.',midLane:'Use the middle lane.',sigL:'Check your mirror, signal left, then check your left blind spot.',sigR:'Check your mirror, signal right, then check your right blind spot.'};
-export const TURN={left:'turn left',right:'turn right',bearleft:'keep left',bearright:'keep right',uturn:'make a U-turn'};
+export const TURN={left:'turn left',right:'turn right',bearleft:'keep left',bearright:'keep right',uturn:'make a U-turn',exit:'take the exit on the left',merge:'join',onto:'continue onto'};
 const STEPS=[50,100,150,200,300,400,500,600,800,1000];
 export const metres=d=>{let b=STEPS[0];for(const s of STEPS)if(Math.abs(s-d)<Math.abs(b-d))b=s;return b===1000?'one kilometre':`${b} metres`};
 // a step as pieces: what to do, then where
-export const turnWords=(s,names)=>{const t=TURN[s.ty]||'carry on';if(s.park===1)return[t,'into the car park'];if(s.park)return[t];if(s.out)return[t,...(s.nm?['onto',names[s.nm]]:['out of the car park'])];return[t,...(s.nm&&names[s.nm]?['onto',names[s.nm]]:[])]};
+export const turnWords=(s,names)=>{const t=TURN[s.ty]||'carry on';if(s.ty==='exit')return[s.ref?`take exit ${s.ref}`:t,...(s.nm&&names[s.nm]?['towards',names[s.nm]]:[])];if(s.ty==='merge'||s.ty==='onto')return[t,names[s.nm]];if(s.park===1)return[t,'into the car park'];if(s.park)return[t];if(s.out)return[t,...(s.nm?['onto',names[s.nm]]:['out of the car park'])];return[t,...(s.nm&&names[s.nm]?['onto',names[s.nm]]:[])]};
 export class Say{
-  constructor(g){this.g=g;this.log=[];this.v=null;this.q=0;const s=window.speechSynthesis;if(s){const f=()=>{const V=s.getVoices(),w=l=>V.filter(v=>v.lang.replace('_','-').toLowerCase().startsWith(l)).sort((a,b)=>b.localService-a.localService)[0];this.v=w('en-sg')||w('en-gb')||w('en-au')||w('en');};f();s.addEventListener?.('voiceschanged',f)}}
+  constructor(g){this.g=g;this.log=[];this.v=null;this.q=0;const s=window.speechSynthesis;if(s){const f=()=>{const V=s.getVoices(),w=l=>V.filter(v=>v.lang.replace('_','-').toLowerCase().startsWith(l)).sort((a,b)=>b.localService-a.localService)[0];this.v=w('en-sg')||w('en-gb')||w('en-au')||w('en');document.documentElement.classList.toggle('novoice',!V.length)};document.documentElement.classList.add('novoice');f();s.addEventListener?.('voiceschanged',f)}else document.documentElement.classList.add('novoice')}
   get on(){return this.g.S.voice==='1'&&!this.g.muted&&this.g.S.vol>0}
   text(p){return p.filter(Boolean).join(' ').replace(/ ([,.])/g,'$1').replace(/([a-z0-9])$/i,'$1.').replace(/^./,c=>c.toUpperCase()).replace(/([a-z0-9]) (Check|Use|Keep to)/g,'$1. $2').replace(/([a-z0-9]) then /g,'$1, then ')}
   now(p){this.add(p,1)}

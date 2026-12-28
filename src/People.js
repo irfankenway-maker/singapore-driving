@@ -2,7 +2,7 @@
 import * as THREE from 'three';import {patch} from './shared.js';
 const SH=['#d9d4c8','#2d4a6b','#7d2f35','#e6c34a','#3f6a4a','#1d1f22','#b9cbd6','#d77f5a','#8a7fae','#f1efe9'],LG=['#1c2230','#2b2a28','#6a6457','#30466b','#14151a'],SK=['#8a5a3c','#b98459','#d3a27c','#6b432b','#c4936b'],HR=['#0e0b0a','#0e0b0a','#1a120e','#5d5a57'],pick=a=>a[Math.random()*a.length|0],C=c=>new THREE.Color(c);
 export class People{
-  constructor(scene,root,X,sig,surf,q){this.X=X;this.sig=sig;this.surf=(x,y)=>surf(x,-y);this.max=q.people;this.w=[];this.on=true;
+  constructor(scene,root,X,sig,surf,q){this.X=X;this.sig=sig;this.surf=(x,y)=>surf(x,-y,0);this.max=q.people;this.w=[];this.on=true;
     // a crossing starts and ends on the kerb: where the data stops short of it, take the line on to the pavement, and time the green man for the whole way
     for(const x of X)if(!x.kb){x.kb=1;const[a,b]=x.g,L=Math.hypot(b[0]-a[0],b[1]-a[1])||1;for(const[p,s]of[[a,-1],[b,1]]){const ux=(b[0]-a[0])/L*s,uy=(b[1]-a[1])/L*s;for(let d=.4;d<=7;d+=.2){if([-.8,0,.8].every(o=>this.surf(p[0]+ux*d-uy*o,p[1]+uy*d+ux*o)!==3)){if(d>.4){p[0]+=ux*d;p[1]+=uy*d}break}}}}sig.walks(X);
     const s=root.getObjectByName('person').geometry,g=new THREE.InstancedBufferGeometry();for(const a of['position','normal','uv'])g.setAttribute(a,s.attributes[a]);g.setAttribute('aM',s.attributes.color);g.setIndex(s.index);

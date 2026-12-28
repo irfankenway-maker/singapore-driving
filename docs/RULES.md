@@ -24,3 +24,5 @@ Sources: Singapore Traffic Police, *Basic Theory of Driving* (`bt-eng-24126.pdf`
 These tips are the game's own guidance and do not cite a page: "Hold the brake, then choose D", "Release the brake to roll", "Back onto the road", "Nice stop", "You are facing oncoming traffic", "This road opens in a later stage".
 
 Handbooks change. Check the current edition before a real test.
+
+The expressway tips (joining, keeping left, overtaking, leaving) are general good practice in our own words, resting on the keep-left rule above. Read the official Final Theory handbook for the full rules.

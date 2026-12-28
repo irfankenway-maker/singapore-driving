@@ -25,6 +25,7 @@ Asphalt031, Asphalt023S, Concrete034, Grass001, PaintedPlaster017, Bark012. Leav
 - 96.1% of the length of mapped road centrelines falls on the road surface built from LTA kerbs. The rest runs a metre or so beside it where OpenStreetMap draws the line at the edge.
 
 ## Guessed, because the data does not say
+- **The expressway drive.** Flyover outlines, lane lines, signs and which road is above which come from the data. Their heights do not: decks are drawn 6.4 m above the road below, ramps climb at under 6 %, and all other ground is flat. Bridge pillars, side walls and the frames that hold the green signs are our own. Sign words come from OpenStreetMap's exit names and numbers where the LTA sign list only says that a sign stands there.
 - Landmarks (`tools/landmarks.mjs`): the buildings stand on their real outlines, but colours, bands, arches, the minaret's height and place, the garden steps, the lookout tower, the dragon, the dinosaurs and where each name sign hangs are my own simple versions. Names are plain text; no logo or shop artwork is used, and no place is connected with this game.
 - Stopping places (`tools/stops.mjs`): the nearest marked space or kerb without yellow or zigzag lines, away from junctions, crossings and bus stops. Which spaces are open to visitors in real life is not known, so follow the signs there.
 - Lanes (`tools/nudge.mjs`): where a computed lane ran over a kerb or divider it is moved back onto the tarmac.

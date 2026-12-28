@@ -41,9 +41,11 @@ export async function makeMaterials(q,maxAniso){
   const decal=patch(new THREE.MeshStandardMaterial({roughness:.7,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}),{key:'decal',uniforms:{tM:{value:marks}},
     vhead:'attribute vec4 aCol;varying vec4 vC;varying vec2 vU;',vert:'vC=aCol;vU=uv/32767.;',head:'uniform sampler2D tM;varying vec4 vC;varying vec2 vU;',
     map:`float a=texture2D(tM,vU).r;float w=vn(vW.xz*7.)*.5+vn(vW.xz*23.)*.5;a*=mix(1.,smoothstep(.12,.42,w),.75);diffuseColor=vec4(vC.rgb*vC.rgb*(.62+.2*vn(vW.xz*.8))*mix(1.,.95,uWet),a*.93);if(a<.02)discard;`,rough:'roughnessFactor=mix(.72,.42,uWet);'});
-  const sign=patch(new THREE.MeshStandardMaterial({roughness:.45,alphaTest:.5}),{key:'sign',uniforms:{tS:{value:signs}},
+  const mkSign=tS=>patch(new THREE.MeshStandardMaterial({roughness:.45,alphaTest:.5}),{key:'sign',uniforms:{tS},
     vhead:'attribute vec4 aCol;varying vec4 vC;varying vec2 vU;',vert:'vC=aCol;vU=uv/32767.;',head:'uniform sampler2D tS;varying vec4 vC;varying vec2 vU;',
     map:`vec4 t=texture2D(tS,vU);if(t.a<.5)discard;diffuseColor.rgb=vC.a>.002?vC.rgb*vC.rgb*.5:t.rgb*vC.rgb*vC.rgb*.92;`,emissive:`float hh;headLight(vW,wn,hh);totalEmissiveRadiance+=step(vC.a,.002)*diffuseColor.rgb*(min(hh*5.,1.6)+uNight*.07);`});
+  const sign=mkSign({value:signs}),tH={value:signs},hs=mkSign(tH);hs.visible=false;let hw=0;// the expressway has its own sheet of signs, fetched when the first of its map pieces arrives
+  const signHw=()=>{if(!hw){hw=1;tex(D+'hw/signs.webp',{aniso:an}).then(t=>{tH.value=t;hs.visible=true},()=>{hw=0})}return hs};
   const foliage=(o={})=>patch(new THREE.MeshStandardMaterial({roughness:.8,side:THREE.DoubleSide,alphaTest:.45,...o}),{key:'leaf',uniforms:{tF:{value:leaves}},
     vhead:'attribute vec2 aAo;varying vec2 vU;varying vec2 vA;varying float vT;',
     vert:`vU=uv;vA=aAo;
@@ -53,4 +55,4 @@ export async function makeMaterials(q,maxAniso){
     map:`vec4 t=texture2D(tF,vU);float dd=length(vW-cameraPosition);t.a*=1.+clamp(dd/90.,0.,1.2);if(t.a<.45)discard;diffuseColor.rgb=t.rgb*t.rgb*1.0+t.rgb*.42;diffuseColor.rgb*=mix(vec3(.88,.95,.8),vec3(1.12,1.06,.86),vT)*mix(1.,.8,uWet);diffuseColor.rgb*=.35+.65*vA.x;`,
     normal:`normal=normalize((viewMatrix*vec4(normalize(vWN),0.)).xyz);`,rough:'roughnessFactor=mix(.86,.5,uWet);',spec:'material.specularColor*=.22;material.specularF90=.12;',
     emissive:`{vec3 vd=normalize(vW-cameraPosition);float tr=pow(max(0.,dot(vd,uSunD)),3.)*.9+.18;totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.05,1.1,.45)*tr*vA.x*uSky.r;}`});
-  return {world,decal,sign,foliage,leaves,marks,signs}}
+  return {world,decal,sign,signHw,foliage,leaves,marks,signs}}

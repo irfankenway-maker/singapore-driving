@@ -29,3 +29,6 @@ body.t .tip{left:50%;top:calc(var(--st) + 54px);transform:translate(-50%,-10px);
 @media (max-height:480px){.mt{grid-template-columns:auto auto;grid-auto-flow:row}.mt .ib{width:44px;height:44px}.sr input{height:40px}.cats button{min-height:34px}.ls .bt{margin-top:6px}.pl{min-height:44px;padding:5px 4px 4px}.tt b{font-size:17px}.op b{font-size:18px}.op{padding:6px 11px 4px}}
 /* the arrival card sits under the road plate, over any tip */
 .gdone{top:calc(var(--st) + 66px);z-index:2;transform:translate(-50%,-30px)}body.t .gdone{top:calc(var(--st) + 52px)}
+
+/* no voice on this device: nothing to switch */
+.novoice #mvo,.novoice .set:has([data-k=voice]),.novoice .set:has([data-k=vvol]){display:none!important}

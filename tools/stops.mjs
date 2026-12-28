@@ -1,6 +1,6 @@
 // A legal place to stop for each mission place -> public/data/stops.json: a marked parking bay nearby, else a stretch of left kerb on a quieter road with no yellow or zigzag line, away from junctions, bus stops, crossings, humps and signals.
-import fs from 'node:fs';import{Nav,along,wrap}from'../src/Nav.js';const J=f=>JSON.parse(fs.readFileSync(f));
-const L=J('raw/layers.json'),W=J('public/data/world.json'),N=new Nav(J('public/data/lanes.json').L,J('public/data/nav.json')),bays=J('public/data/busy.json').bays,P=J('public/data/places.json');
+import fs from 'node:fs';import{Nav,along,wrap}from'../src/Nav.js';import{L,W}from'./all.mjs';const J=f=>JSON.parse(fs.readFileSync(f));
+const N=new Nav(J('public/data/lanes.json').L,J('public/data/nav.json')),bays=J('public/data/busy.json').bays,P=J('public/data/places.json');
 const grid=(A,C=12)=>{const m=new Map;for(const[x,y,k]of A){const q=Math.floor(x/C)+'_'+Math.floor(y/C);(m.get(q)||m.set(q,[]).get(q)).push([x,y,k])}return(x,y,r)=>{let d=1e9,b=null;const n=Math.ceil(r/C),X=Math.floor(x/C),Y=Math.floor(y/C);for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++)for(const p of m.get((X+i)+'_'+(Y+j))||[]){const e=Math.hypot(p[0]-x,p[1]-y);if(e<d){d=e;b=p}}return{d,k:b?.[2]}}};
 const line=[],ty={};for(const l of L.lane){const n=l.p.TYP_NAM||'';ty[n]=(ty[n]||0)+1;if(!/yellow|zig/i.test(n))continue;for(let i=1;i<l.g.length;i++){const[a,b]=[l.g[i-1],l.g[i]],n2=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/1.5));for(let k=0;k<=n2;k++)line.push([a[0]+(b[0]-a[0])*k/n2,a[1]+(b[1]-a[1])*k/n2,n])}}
 if(process.argv[2])console.log(Object.entries(ty).map(e=>e.join(' = ')).join('\n'));

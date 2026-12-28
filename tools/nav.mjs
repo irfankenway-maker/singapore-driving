@@ -1,10 +1,8 @@
 // Sat-nav data -> public/data/nav.json: street name of every lane, car park and access lanes joined to the real lanes, and the flat map shapes.
 // Real: OpenStreetMap ways, names, one-way tags, buildings, parks and water. Joins follow the road layout: in and out of the nearest lane, never across a divider.
-import fs from 'node:fs';import sharp from 'sharp';
-const L=JSON.parse(fs.readFileSync('raw/layers.json')),W=JSON.parse(fs.readFileSync('public/data/world.json')),N=JSON.parse(fs.readFileSync('public/data/lanes.json')).L,P=W.play;
-const im=await sharp('raw/surf.png').raw().toBuffer({resolveWithObject:true}),SW=im.info.width,SC=im.info.channels,[X0,,,Y1]=W.ext;
-const surf=(x,y)=>{const i=(x-X0)*2|0,j=(Y1-y)*2|0;return i<0||j<0||i>=SW||j>=im.info.height?0:Math.round(im.data[(j*SW+i)*SC]/60)};
-const r1=v=>Math.round(v*10)/10,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),K=p=>p[0].toFixed(1)+'_'+p[1].toFixed(1),inP=(p,m=0)=>p[0]>P[0]-m&&p[0]<P[2]+m&&p[1]>P[1]-m&&p[1]<P[3]+m;
+import fs from 'node:fs';import {W,L,P,B,surf,open,high} from './all.mjs';
+const N=JSON.parse(fs.readFileSync('public/data/lanes.json')).L;
+const r1=v=>Math.round(v*10)/10,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),K=p=>p[0].toFixed(1)+'_'+p[1].toFixed(1),inP=(p,m=0)=>m>0?p[0]>P[0]-m&&p[0]<P[2]+m&&p[1]>P[1]-m&&p[1]<P[3]+m||[-m,m].some(a=>[-m,m].some(b=>open(p[0]+a,Math.min(p[1]+b,p[1]<-801?-801:p[1]+b)))):open(p[0],p[1],-m);
 const pl=q=>q.reduce((s,p,i)=>i?s+Math.hypot(p[0]-q[i-1][0],p[1]-q[i-1][1]):0,0);
 // off: metres to the right of the line
 const proj=(q,x,y)=>{let b=null,c=0;for(let i=1;i<q.length;i++){const[ax,ay]=q[i-1],dx=q[i][0]-ax,dy=q[i][1]-ay,l=Math.hypot(dx,dy)||1e-6,t=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/l/l)),px=ax+dx*t,py=ay+dy*t,d=Math.hypot(x-px,y-py);if(!b||d<b.d)b={d,s:c+t*l,x:px,y:py,h:Math.atan2(dx,dy),off:((x-px)*dy-(y-py)*dx)/l};c+=l}return b};
@@ -13,8 +11,9 @@ const spread=(m,g,c,st,v)=>{for(let i=1;i<g.length;i++){const a=g[i-1],b=g[i],l=
 // ---- names of lanes: the way each lane runs along
 const names=[''],nid=n=>{let i=names.indexOf(n);if(i<0)i=names.push(n)-1;return i},cell=new Map;W.ways.forEach((w,i)=>spread(cell,w.g,40,15,i));
 const lanes=N.map(l=>{const g=[];for(let i=0;i<l.g.length;i+=2)g.push([l.g[i],l.g[i+1]]);return g});
-const wayAt=(x,y,h)=>{let b=null;for(const wi of about(cell,x,y,40)){const w=W.ways[wi],p=proj(w.g,x,y);if(p.d>16)continue;let a=Math.abs(wrap(p.h-h));if(!w.o)a=Math.min(a,Math.PI-a);if(a>.6)continue;const c=p.d+a*8+(w.n?0:4)+(w.h.endsWith('_link')?1:0);if(!b||c<b.c)b={c,w,p}}return b};
-const ln=lanes.map((g,i)=>{if(N[i].t)return 0;const T=pl(g);let c=0,k=1;while(k<g.length-1&&c+Math.hypot(g[k][0]-g[k-1][0],g[k][1]-g[k-1][1])<T/2){c+=Math.hypot(g[k][0]-g[k-1][0],g[k][1]-g[k-1][1]);k++}const a=g[k-1],b=g[k],w=wayAt((a[0]+b[0])/2,(a[1]+b[1])/2,Math.atan2(b[0]-a[0],b[1]-a[1]));return w&&w.w.n?nid(w.w.n):0});
+const zOf=(w,p)=>{if(!w.z)return 0;let b=1e9,z=0;w.g.forEach((q,i)=>{const d=(q[0]-p.x)**2+(q[1]-p.y)**2;if(d<b){b=d;z=w.z[i]}});return z},uAt=l=>l.u?l.u[l.u.length>>1]:0;
+const wayAt=(x,y,h,z=0)=>{let b=null;for(const wi of about(cell,x,y,40)){const w=W.ways[wi],p=proj(w.g,x,y);if(p.d>16)continue;let a=Math.abs(wrap(p.h-h));if(!w.o)a=Math.min(a,Math.PI-a);if(a>.6)continue;const c=p.d+a*8+(w.n?0:w.z&&/motorway|trunk/.test(w.h)?0:4)+(w.h.endsWith('_link')?1:0)+Math.min(30,Math.abs(zOf(w,p)-z)*6);if(!b||c<b.c)b={c,w,p}}return b};
+const cls={},dst={};const ln=lanes.map((g,i)=>{if(N[i].t)return 0;const T=pl(g);let c=0,k=1;while(k<g.length-1&&c+Math.hypot(g[k][0]-g[k-1][0],g[k][1]-g[k-1][1])<T/2){c+=Math.hypot(g[k][0]-g[k-1][0],g[k][1]-g[k-1][1]);k++}const a=g[k-1],b=g[k],w=wayAt((a[0]+b[0])/2,(a[1]+b[1])/2,Math.atan2(b[0]-a[0],b[1]-a[1]),uAt(N[i]));if(w&&w.w.z)cls[i]=/^motorway$/.test(w.w.h)?2:/motorway_link/.test(w.w.h)?1:0;if(w&&w.w.d&&cls[i]===1)dst[i]=nid(w.w.d.split(';')[0]);return w&&w.w.n?nid(w.w.n):0});
 const RD=/^(trunk|primary|secondary|tertiary|residential|unclassified)(_link)?$/;
 // ---- stretches of real road that the traffic lanes do not cover: one line each way, joined up at the junctions, so routes need no detour round them. Turn bans: OpenStreetMap
 const ex=[];{const full=L.ways.filter(w=>RD.test(w.t.highway||'')&&w.g.length>1),deg=new Map,ow=w=>w.t.oneway==='yes'||w.t.junction==='roundabout'||/_link$/.test(w.t.highway)&&w.t.oneway!=='no'?1:w.t.oneway==='-1'?-1:0;for(const w of full)w.g.forEach((p,i)=>deg.set(K(p),(deg.get(K(p))||0)+(i&&i<w.g.length-1?2:1)));
@@ -71,5 +70,6 @@ for(const u of us){let best=null;for(const i of about(lc,u[0],u[1],20)){const m=
    if(!ok)continue;const e=at(lanes[j],w.s);g[0]=[a[0],a[1]];g[12]=[e[0],e[1]];/* no lane further right on this side */let more=0;for(const z of about(lc,a[0],a[1],20)){const v=proj(lanes[z],a[0],a[1]);if(z!==i&&v.d<4.5&&v.d>2&&Math.abs(wrap(v.h-a[2]))<.3&&((v.x-a[0])*ch-(v.y-a[1])*sh)>1.5)more=1}
    const c=Math.abs(s-m.s)+m.d*.3+more*30+(rt<10?6:0);if(!best||c<best.c)best={c,v:[i,r1(s),j,r1(w.s),g.slice(1,-1).flatMap(p=>[r1(p[0]),r1(p[1])])]}}}}
  if(best&&best.c<45)ut.push(best.v);else noU.push(u.map(Math.round))}}
-fs.writeFileSync('public/data/nav.json',JSON.stringify({names,ln,ex:ex.map(e=>[e.g.flatMap(p=>[r1(p[0]),r1(p[1])]),e.nm,e.v,e.r,e.t,e.i.map(q=>[q[0],r1(q[1])]),e.o.map(q=>[q[0],r1(q[1])])]),sn:nodes,sv:sout,ut,us:us.map(g=>[r1(g[0]),r1(g[1]),Math.round(g[2]*100)/100]),shp,rail}));console.log('U-turns',ut.length,'of',us.length,'signs; none at',JSON.stringify(noU));
+const exits=JSON.parse(fs.readFileSync('raw/cor/geom.json')).exits.map(e=>[r1(e.p[0]),r1(e.p[1]),e.r]);
+fs.writeFileSync('public/data/nav.json',JSON.stringify({names,ln,cls,dst,exits,ex:ex.map(e=>[e.g.flatMap(p=>[r1(p[0]),r1(p[1])]),e.nm,e.v,e.r,e.t,e.i.map(q=>[q[0],r1(q[1])]),e.o.map(q=>[q[0],r1(q[1])])]),sn:nodes,sv:sout,ut,us:us.map(g=>[r1(g[0]),r1(g[1]),Math.round(g[2]*100)/100]),shp,rail}));console.log('U-turns',ut.length,'of',us.length,'signs; none at',JSON.stringify(noU));
 console.log('names',names.length,'lanes without a name',ln.filter((v,i)=>!v&&!N[i].t).length,'of',N.length,'| service pieces',E.length,'of',all,'nodes',nodes.length,'joins',joins,'| shapes',Object.entries(shp).map(([k,v])=>k+' '+v.length).join(' '),'rail',rail.length,'|',(fs.statSync('public/data/nav.json').size/1024|0)+' KB');

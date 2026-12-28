@@ -17,3 +17,6 @@
 @media (max-height:480px){#trips h2{font-size:22px}.tabs button{padding:9px 10px 5px;font-size:15px;min-height:40px}#trips h3{margin:9px 0 6px;font-size:16px}.grid{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}.tc{min-height:80px}.tc>img,.tc>.im{width:92px}.tc b{font-size:16.5px}.tc small{font-size:14px;margin:2px 0 4px}.tc.big{min-height:98px}.tc.big b{font-size:20px}.tc.big small{font-size:15px}.tc.big>img,.tc.big>.im{width:170px}.tcard{top:calc(var(--st) + 52px);padding:6px 14px 4px 9px}.tcard b{font-size:16px}.tcard i{font-size:14px}.st.lg svg{width:36px;height:36px}.dx ul{font-size:16px;margin:4px 0 5px}.dx .row2 .bt{font-size:16px;padding-inline:12px}.book{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}}
 @media (prefers-reduced-motion:reduce){.stamp,#done.on .st.lg .y{animation:none}}
 .tc u,.tc em{white-space:nowrap}
+
+/* parking: the tip sits below the view, so the pin over the space stays clear */
+.hud.pk .tip,.hud.pk:has(.tcard.on) .tip{top:auto!important;bottom:calc(var(--sb) + 14px)}body.t .hud.pk .tip{bottom:calc(var(--sb) + 8px);max-width:min(40vw,380px)}

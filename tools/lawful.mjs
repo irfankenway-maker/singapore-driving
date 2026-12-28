@@ -1,7 +1,7 @@
 // Does everybody keep the rules? Watches every car and walker the game runs, everywhere on the map near ten junctions, and counts each break.
 // node tools/lawful.mjs [minutes each] [port] [which places] ; no picture, silent
 import {chromium} from 'playwright';
-const MIN=+process.argv[2]||10,PORT=process.argv[3]||5291,ONLY=process.argv[4];
+const MIN=+process.argv[2]||2,PORT=process.argv[3]||5291,ONLY=process.argv[4];
 const PL=[['Marsiling MRT','-330,-150'],['Admiralty MRT','2500,700'],['Avenue 3 / Marsiling','-460,-150'],['Avenue 3 / Avenue 1','-60,-140'],['Avenue 2 / Avenue 7','1300,520'],['Woodlands Square','1035,330'],['Avenue 1 school','100,-485'],['Champions Way','1610,-380'],['Woodlands Drive 50','1552,318'],['An-Nur Mosque','-592,837']];
 const TM=[['day',13,0],['peak',18,1],['night',22,0]];const S=[];PL.forEach((p,i)=>{if(!ONLY||ONLY.split(',').includes(String(i)))for(const t of TM)S.push([...p,...t])});
 const b=await chromium.launch({channel:'chrome',headless:true,args:['--use-angle=metal','--mute-audio']});const out=[];let n=0;

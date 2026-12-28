@@ -1,5 +1,5 @@
 // The trips. Places are real and checked (docs/PLACES.md). The reasons are ours.
-const E='Everyday',F='Food',S='Shopping',L='Landmarks',N='Nature';
+const E='Everyday',F='Food',S='Shopping',L='Landmarks',N='Nature',D='Long drives';
 const GO=[
 ['Woodlands Bus Interchange',E,'Your cousin is coming in by bus. Go and fetch them, their bag is heavy.'],
 ['Woodlands MRT',E,'Drop Dad at the station so he can beat the crowd.'],
@@ -37,7 +37,11 @@ const GO=[
 ['Sri Siva Krishna Temple',L,'Look out for the bright colours on Marsiling Rise.'],
 ['Marsiling Park',L,'Lake, pavilions and a winding lookout tower.'],
 ['Dragon Playground',L,'The kids have been asking for this one all week.'],
-['Fu Shan Garden',N,'There are dinosaurs in this neighbourhood garden. Really.']];
+['Fu Shan Garden',N,'There are dinosaurs in this neighbourhood garden. Really.'],
+['Toa Payoh Lorong 8 Market',D,'A classic hawker centre at the other end of the expressway. Go hungry.'],
+['Braddell MRT',D,'Your friend missed the last bus. Take the expressway and bring them something to drink.'],
+['Muhajirin Mosque',D,'A proper long drive, with a tall roof to look for at the end.'],
+['Seu Teck Sean Tong',D,'An old Toa Payoh temple. Windows up, music on, enjoy the road.']];
 const X=[
 ['groceries','Groceries, then lunch',S,'errand',['888 Plaza','Kampung Admiralty Hawker Centre'],'Eggs, rice, something sweet. Then lunch, since we are out anyway.'],
 ['makan','Tapau for the playground',F,'errand',['Kampung Admiralty Hawker Centre','Dragon Playground'],'Buy lunch to go, then eat beside the dragon.'],
@@ -53,8 +57,11 @@ const X=[
 ['rain1','Rainy day soup',F,'rain',['Kampung Admiralty Hawker Centre'],'Pouring outside. Perfect weather for something hot.',{w:'storm'}],
 ['rain2','Umbrella run',E,'rain',['Woodlands MRT'],'They forgot the umbrella again. Leave more space in the wet.',{w:'drizzle'}],
 ['night1','Late supper',F,'night',['Marsiling Mall Hawker Centre'],'Streets are quiet. Headlights on, windows down.',{hr:22.3}],
+['cte1','Over the island at night',D,'night',['Muhajirin Mosque'],'Empty lanes, orange lamps, good music. The best way to see the expressway.',{hr:22.5}],
+['cte2','Fetch a friend, bring them north',D,'friend',['Braddell MRT','Kampung Admiralty Hawker Centre'],'Down the CTE and back again. Two expressway drives in one.'],
+['cte3','Expressway in the rain',D,'rain',['Seu Teck Sean Tong'],'Slow down, lights on, and leave twice the space.',{w:'drizzle'}],
 ['night2','Last train home',E,'night',['Admiralty MRT'],'They worked late. A warm car is a nice surprise.',{hr:23.3}]];
-export const GROUPS=[E,F,S,L,N];
+export const GROUPS=[E,F,S,L,N,D];
 export const TRIPS=[...GO.map(([n,g,why,o])=>({id:'go:'+n,t:n,g,k:'go',p:[n],why,...o})),...X.map(([id,t,g,k,p,why,o])=>({id,t,g,k,p,why,...o}))];
 export const KIND={go:'',errand:'Errand',friend:'With a friend',own:'No directions',rain:'Rain',night:'Night'};
 // small extras, by how many places are in the passport

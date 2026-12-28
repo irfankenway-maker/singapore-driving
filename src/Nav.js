@@ -4,9 +4,11 @@ const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),TAU=Math.PI*2;
 const cum=g=>{const n=g.length/2,c=new Float32Array(n);for(let k=1;k<n;k++)c[k]=c[k-1]+Math.hypot(g[2*k]-g[2*k-2],g[2*k+1]-g[2*k-1]);return c};
 const pt=(q,s,o={})=>{const c=q.c,g=q.g,m=c.length;let a=0,b=m-1;if(s<=0)b=1;else if(s>=q.T)a=m-2;else while(b-a>1){const z=a+b>>1;c[z]<=s?a=z:b=z}b=a+1;const L=c[b]-c[a]||1e-6,t=(s-c[a])/L,dx=g[2*b]-g[2*a],dy=g[2*b+1]-g[2*a+1];o.x=g[2*a]+dx*t;o.y=g[2*a+1]+dy*t;o.h=Math.atan2(dx,dy);return o};
 const near=(q,x,y)=>{let d=1e9,s=0,h=0,off=0;const g=q.g,c=q.c;for(let k=1;k<c.length;k++){const ax=g[2*k-2],ay=g[2*k-1],dx=g[2*k]-ax,dy=g[2*k+1]-ay,l=c[k]-c[k-1]||1e-6,t=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/l/l)),px=x-ax-dx*t,py=y-ay-dy*t,e=Math.hypot(px,py);if(e<d){d=e;s=c[k-1]+t*l;h=Math.atan2(dx,dy);off=(px*dy-py*dx)/l}}return{d,s,h,off}};
+// height along a lane
+const hAt=(l,s)=>{const u=l.u;if(!u||!u.length)return 0;const f=Math.max(0,Math.min(.9999,s/l.T))*(u.length-1),i=f|0;return u[i]+(u[i+1]-u[i])*(f-i)};
 export class Nav{
   constructor(L,data){this.d=data;this.names=data.names;const Q=this.Q=[]; // every drivable line: road lanes first, then each direction of each car park lane
-    L.forEach((l,i)=>{const c=cum(l.g);Q.push({i,g:l.g,c,T:c[c.length-1],v:l.v||40,t:l.t||0,n:l.n,b:l.b||0,s:l.s,r:l.r,nm:data.ln[i]||0,sv:0})});this.nl=L.length;
+    L.forEach((l,i)=>{const c=cum(l.g);Q.push({i,g:l.g,c,T:c[c.length-1],v:l.v||40,t:l.t||0,n:l.n,b:l.b||0,s:l.s,r:l.r,u:l.u,nm:data.ln[i]||0,sv:0,k:data.cls?.[i]||0,to:data.dst?.[i]||0})});this.nl=L.length;
     // real roads the traffic does not use, joined on by position
     this.ex=(data.ex||[]).map(([g,nm,v,r,t,from,to])=>{const c=cum(g),q={i:Q.length,g,c,T:c[c.length-1],v,t,n:[],b:0,r,nm,sv:0,ex:[from,to]};Q.push(q);return q});
     const out=data.sn.map(()=>[]);this.sn=data.sn;data.sv.forEach(([a,b,o,p,mid])=>{const A=data.sn[a],B=data.sn[b],f=[A[0],A[1],...mid,B[0],B[1]],r=[];for(let k=f.length-2;k>=0;k-=2)r.push(f[k],f[k+1]);const mk=(g,u,w)=>{const c=cum(g),q={i:Q.length,g,c,T:c[c.length-1],v:p?12:18,t:0,n:[],b:0,r:0,nm:0,sv:1,p,u,w,tw:-1};Q.push(q);out[u].push(q.i);return q};const x=mk(f,a,b);if(!o){const y=mk(r,b,a);x.tw=y.i;y.tw=x.i}});
@@ -32,7 +34,7 @@ export class Nav{
   about(x,y,r=1){const o=new Set,C=30,X=Math.floor(x/C)+500,Y=Math.floor(y/C)+500;for(let i=-r;i<=r;i++)for(let j=-r;j<=r;j++){const v=this.grid.get((X+i)*2000+Y+j);if(v)for(const q of v)o.add(q)}return o}
   // piece of line l that holds the point s metres along it
   at(l,s,exact){const q=this.Q[l];let k=q.k0;const e=exact?.05:0;while(k+1<q.k0+q.kn&&this.N[k+1].a<=s+e)k++;return k}
-  side(q,s){const p=pt(q,s,{}),o=[];for(const j of this.about(p.x,p.y)){const w=this.Q[j];if(w===q||w.sv||w.t)continue;const m=near(w,p.x,p.y);if(m.d<2.1||m.d>8||m.d>4.4&&(!q.nm||w.nm!==q.nm)||Math.abs(m.off)<2||Math.abs(wrap(m.h-p.h))>.2||m.s>=w.T-1)continue;o.push({q:w,s:m.s,o:-m.off})}return o.filter(a=>Math.abs(a.o)<4.5||!o.some(b=>b!==a&&b.o*a.o>0&&Math.abs(b.o)<Math.abs(a.o)))} // o: metres to the right
+  side(q,s){const p=pt(q,s,{}),o=[];for(const j of this.about(p.x,p.y)){const w=this.Q[j];if(w===q||w.sv||w.t)continue;const m=near(w,p.x,p.y);if((q.u||w.u)&&Math.abs(hAt(q,s)-hAt(w,m.s))>1.5)continue;if(m.d<2.1||m.d>8||m.d>4.4&&(!q.nm||w.nm!==q.nm)||Math.abs(m.off)<2||Math.abs(wrap(m.h-p.h))>.2||m.s>=w.T-1)continue;o.push({q:w,s:m.s,o:-m.off})}return o.filter(a=>Math.abs(a.o)<4.5||!o.some(b=>b!==a&&b.o*a.o>0&&Math.abs(b.o)<Math.abs(a.o)))} // o: metres to the right
   // turning back at a junction is only allowed under a U-turn sign. Two right turns close together that add up to one are cut: whoever came in by the first turn gets a copy of the short lane without the second
   signed(us,x,y,h){return us.some(([a,b,k])=>{const f=(x-a)*Math.sin(k)+(y-b)*Math.cos(k),r=(x-a)*Math.cos(k)-(y-b)*Math.sin(k);return f>-12&&f<115&&Math.abs(r)<26&&Math.abs(wrap(h-k))<.75})} // a U-turn sign on the way up to here
   noU(us){const Q=this.Q,N=this.N,from=new Map;this.cut=0;for(const q of Q)if(!q.sv)for(const j of q.n)if(!from.has(j))from.set(j,q);for(const c of Q){if(c.t!==2||c.ut||c.sv)continue;const f=from.get(c.i),m=f?pt(f,f.T,{}):pt(c,0,{}),h0=m.h;if(this.signed(us,m.x,m.y,h0))continue;
@@ -45,7 +47,7 @@ export class Nav{
   // the part of the network where every place can be reached from every other
   core(){const N=this.N,n=N.length,ix=new Int32Array(n).fill(-1),lo=new Int32Array(n),on=new Uint8Array(n),st=[],cs=[],ptr=new Int32Array(n);let id=0;for(let r=0;r<n;r++){if(ix[r]>=0)continue;const w=[r];while(w.length){const v=w[w.length-1];if(ix[v]<0){ix[v]=lo[v]=id++;st.push(v);on[v]=1}const e=N[v].e;let go=0;while(ptr[v]<e.length){const u=e[ptr[v]];ptr[v]+=3;if(ix[u]<0){w.push(u);go=1;break}else if(on[u])lo[v]=Math.min(lo[v],ix[u])}if(go)continue;w.pop();if(w.length){const p=w[w.length-1];lo[p]=Math.min(lo[p],lo[v])}if(lo[v]===ix[v]){const c=[];let u;do{u=st.pop();on[u]=0;c.push(u)}while(u!==v);cs.push(c)}}}cs.sort((a,b)=>b.length-a.length);for(const v of cs[0])N[v].p=1;this.coreN=cs[0].length}
   // the line somebody at x,y facing h is on. h undefined: any direction
-  match(x,y,h,o={}){let b=null;for(let r=1;r<(o.far||4)&&(!b||b.m.d>r*24);r++)for(const j of this.about(x,y,r)){const q=this.Q[j];if(o.road&&q.sv)continue;const m=near(q,x,y);if(o.core&&!this.N[this.at(j,m.s)].p)continue;const a=h===undefined?0:Math.abs(wrap(m.h-h)),c=m.d+(a>1.2?14+a*4:a*3)+(q.sv?1.5:0)+(q.t?.6:0);if(!b||c<b.c)b={c,q,m,a}}return b&&{q:b.q.i,s:b.m.s,d:b.m.d,a:b.a,x,y}}
+  match(x,y,h,o={}){let b=null;for(let r=1;r<(o.far||4)&&(!b||b.m.d>r*24);r++)for(const j of this.about(x,y,r)){const q=this.Q[j];if(o.road&&q.sv)continue;const m=near(q,x,y);if(o.core&&!this.N[this.at(j,m.s)].p)continue;const a=h===undefined?0:Math.abs(wrap(m.h-h)),c=m.d+(a>1.2?14+a*4:a*3)+(q.sv?1.5:0)+(q.t?.6:0)+(o.z===undefined?0:Math.min(20,Math.abs(hAt(q,m.s)-o.z)*4));if(!b||c<b.c)b={c,q,m,a}}return b&&{q:b.q.i,s:b.m.s,d:b.m.d,a:b.a,x,y}}
   // seconds to drive one metre: by limit, time of day and what the cars around are doing
   pace(q){const f=q.sv?1:1+this.rush()*(q.r>=4?.28:.12),h=this.heat.get(q.i);return 3.6/(q.v*.84)*f*(h?Math.min(3,1/Math.max(.33,h.f)):1)*(q.b&&this.bus?40:1)}
   rush(){const h=this.hour;return Math.max(0,1-Math.abs(h-8.2)/1.6,1-Math.abs(h-18.3)/2)}
@@ -69,12 +71,21 @@ export class Nav{
     if(D.length<2){P.push(P[0]+.1,P[1]);D.push(.1)}
     const R={legs,P,D,len:D[D.length-1],sec:Math.max(10,sec),to,steps:[]};this.steps(R);R.via=this.via(R);return R}
   via(R){const m=new Map;for(const l of R.legs)if(l.nm)m.set(l.nm,(m.get(l.nm)||0)+l.e-l.d);return[...m].sort((a,b)=>b[1]-a[1]).slice(0,2).map(a=>this.names[a[0]])}
-  nameAfter(R,i){for(let k=i;k<R.legs.length&&k<i+7;k++)if(R.legs[k].nm)return R.legs[k].nm;return 0}
-  steps(R){const L=R.legs,S=R.steps,Q=this.Q,hd=(l,s)=>pt(Q[l.q],s,{}).h;for(let i=1;i<L.length;i++){const l=L[i],q=Q[l.q],p=L[i-1],pq=Q[p.q];if(l.k===1||l.k===2)continue;
+  nameAfter(R,i,n=7){for(let k=i;k<R.legs.length&&k<i+n;k++)if(R.legs[k].nm)return R.legs[k].nm;return 0}
+  // number of the exit near here
+  exitAt(x,y){let b='',d=160;for(const e of this.d.exits||[]){const r=Math.hypot(e[0]-x,e[1]-y);if(e[2]&&r<d){d=r;b=e[2]}}return b}
+  // expressway, slip road or neither for each leg; a few metres of something else in between are a crossing point, not an exit
+  motor(R){const L=R.legs,Q=this.Q,o=L.map(l=>[Q[l.q].k||0,Q[l.q].nm]);const last=(t)=>{let p=-1;for(let i=0;i<L.length;i++)if(t(i)){if(p>=0&&i-p>1&&L[i].d-L[p].e<90)for(let j=p+1;j<i;j++)o[j]=[2,o[p][1]];p=i}};last(i=>o[i][0]===2);
+    let p=-1;for(let i=0;i<L.length;i++){if(o[i][0]!==2||!o[i][1]){continue}if(p>=0&&o[p][1]!==o[i][1]){let e=i;while(e+1<L.length&&o[e+1][0]===2&&(!o[e+1][1]||o[e+1][1]===o[i][1]))e++;if(L[e].e-L[i].d<120&&e+1<L.length&&o[e+1][0]===2){for(let j=i;j<=e;j++)o[j][1]=o[p][1]}}p=i}return o}
+  steps(R){let cl=this.Q[R.legs[0].q].k,cn=0;const L=R.legs,S=R.steps,Q=this.Q,MC=this.motor(R),hd=(l,s)=>pt(Q[l.q],s,{}).h;for(let i=1;i<L.length;i++){const l=L[i],q=Q[l.q],p=L[i-1],pq=Q[p.q];if(l.k===1||l.k===2)continue;
+      // on and off the expressway: joins have no class of their own, so look at the next real lane
+      {const[K,nm]=MC[i],road=K||(!q.t&&q.nm&&!q.sv&&l.e-l.d>30?3:0);if(road){if(cl===2&&K===1){const x=this.exitAt(l.x,l.y);S.push({d:l.d,e:l.d+30,ty:'exit',ref:x,nm:q.to||this.nameAfter(R,i,26),leg:i,le:i})}else if(cl===1&&K===2)S.push({d:l.d,e:l.d+30,ty:'merge',nm:nm||q.nm,leg:i,le:i});else if(cl===2&&K===2&&nm&&cn&&nm!==cn)S.push({d:l.d,e:l.d+30,ty:'onto',nm,leg:i,le:i});cl=road;if(K===2&&nm)cn=nm}}
       if(!q.sv&&q.t){let e=i,turn=0,d1=l.d;while(e+1<L.length&&(Q[L[e+1].q].t||L[e+1].e-L[e+1].d<9)&&L[e+1].d-l.d<45)e++;while(e>i&&!Q[L[e].q].t)e--;const h0=hd(p,p.b),h1=e+1<L.length?hd(L[e+1],L[e+1].a):hd(L[e],L[e].b);let dh=0,h=h0;for(let k=i;k<=e;k++){const z=Q[L[k].q];for(let s=0;s<=z.T;s+=3){const n=pt(z,s,{}).h;dh+=wrap(n-h);h=n}}dh+=wrap(h1-h);const net=wrap(h1-h0),a=(Math.abs(net)>2.5?Math.sign(dh)*Math.abs(net):net)*57.3,ty=a>150&&Math.abs(Math.abs(wrap(h1-h0))-Math.PI)<.62?'uturn':a>28?'right':a<-28?'left':a>12?'bearright':a<-12?'bearleft':'';if(ty)S.push({d:l.d,e:L[e].e,ty,nm:this.nameAfter(R,e+1),from:p.nm,leg:i,le:e,lanes:this.lanes(R,i,e),sig:!!pq.s});i=e;continue}
       if(q.sv&&!pq.sv){const a=wrap(hd(l,Math.min(6,q.T))-hd(p,p.b))*57.3;S.push({d:l.d,e:l.d+6,ty:a>0?'right':'left',nm:0,park:1,from:p.nm,leg:i});continue}
       if(!q.sv&&pq.sv){const a=wrap(hd(l,l.a)-hd(p,Math.max(0,pq.T-4)))*57.3;S.push({d:l.d,e:l.d+6,ty:a>25?'right':a<-25?'left':'bearleft',nm:this.nameAfter(R,i),out:1,leg:i});continue}
       if(q.sv&&pq.sv){const a=wrap(hd(l,Math.min(4,q.T))-hd(p,Math.max(0,p.b-4)))*57.3;if(l.k===4)S.push({d:l.d,e:l.d,ty:'uturn',park:2,leg:i});else if(Math.abs(a)>45)S.push({d:l.d,e:l.d+4,ty:a>0?'right':'left',park:2,leg:i});continue}}
+    // the turn at the mouth of an exit is the exit itself
+    for(let i=S.length-1;i>=0;i--)if(/left|right/.test(S[i].ty)&&!S[i].park&&S.some(s=>/exit|merge/.test(s.ty)&&s.d-S[i].d<40&&s.d-S[i].d>-15))S.splice(i,1);
     S.push({d:R.len,e:R.len,ty:'arrive',nm:0,leg:L.length-1})}
   // the lanes side by side before a turn, left to right: which arrows each has and whether it serves this route
   lanes(R,i,e){const Q=this.Q,p=R.legs[i-1],q=Q[p.q];if(q.sv)return null;const s=Math.max(0,q.T-6),row=[{q,s,o:0}];for(const dir of[-1,1]){let c=row[dir<0?0:row.length-1];for(let n=0;n<5;n++){const z=this.side(c.q,Math.max(0,Math.min(c.s,c.q.T-2))).filter(z=>z.o*dir>0&&!row.some(r=>r.q===z.q))[0];if(!z)break;c={q:z.q,s:z.s,o:z.o};dir<0?row.unshift(c):row.push(c)}}
