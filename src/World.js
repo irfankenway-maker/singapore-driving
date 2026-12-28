@@ -17,5 +17,5 @@ export class World{
 // ground classes at 0.5 m: 0 grass 1 path 2 car park 3 road 4 building
 export async function loadSurface(data){const o=new Uint8Array(await unz('data/surf.tz')),[X0,Y0,X1,Y1]=data.ext,W=(X1-X0)*2,H=(Y1-Y0)*2,f=(x,z,y)=>{const i=(x-X0)*2|0,j=(Y1+z)*2|0;if(i<0||j<0||i>=W||j>=H||x<X0||z<-Y1){const h=data.hw;return h?h.code(x,z,y??h.y):0}const k=j*W+i;return o[k>>1]>>(k&1?4:0)&15};
   // one metre copy for the grass blades: 255 where something other than grass lies
-  f.pave=(x,z)=>{const i=(x-X0)*2|0,j=(Y1+z)*2|0;if(i<0||j<0||i>=W||j>=H)return;const k=j*W+i;if((o[k>>1]>>(k&1?4:0)&15)===0)o[k>>1]|=2<<(k&1?4:0)};
+  f.pave=(x,z,v=2)=>{const i=(x-X0)*2|0,j=(Y1+z)*2|0;if(i<0||j<0||i>=W||j>=H)return;const k=j*W+i;if((o[k>>1]>>(k&1?4:0)&15)===0)o[k>>1]|=v<<(k&1?4:0)};
   f.tex=()=>{const w=W>>1,h=H>>1,d=new Uint8Array(w*h);for(let j=0;j<h;j++)for(let i=0;i<w;i++){let v=0;for(const[a,b]of[[0,0],[1,0],[0,1],[1,1]]){const k=(2*j+b)*W+2*i+a;v|=o[k>>1]>>(k&1?4:0)&15}d[j*w+i]=v?255:0}const t=new THREE.DataTexture(d,w,h,THREE.RedFormat);t.needsUpdate=true;t.minFilter=t.magFilter=THREE.NearestFilter;return t};return f}

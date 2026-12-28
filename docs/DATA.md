@@ -44,6 +44,9 @@ Asphalt031, Asphalt023S, Concrete034, Grass001, PaintedPlaster017, Bark012. Leav
 - Which painted parking space each place's route ends at
 - Flat ground: no height data was used
 - 191 of the pedestrian lamps. The data has no lamp facing the people at those crossing ends, so we added one, on the same post where there is one. Ten crossings that ran beside another from the same post are left out
+- The red and green figures are our own drawing. LTA says countdown timers stand at busy junctions and by schools ([source](https://lta.gov.sg/content/ltagov/en/getting_around/driving_in_singapore/intelligent_transport_systems/signalised_pedestrian_crossing.html)); which crossings have one, that the seconds start with the flashing green figure, and where they sit on the lamp are our guess
+- 306 paved landings where a crossing comes out on a grass verge in the data, and 143 gaps in hedges there
+- 32 street lamps moved a few metres, because our lanes ran on both sides of them
 - Which streets are too tight for buses and lorries: worked out from the shape of the road, not from signs
 - MRT station, overhead bridge and bus shelter shapes, lamp types, width of road humps
 - Lights for two sides of the Avenue 2 and Avenue 7 junction: the data shows none there, so they were added
