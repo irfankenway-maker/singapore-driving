@@ -43,6 +43,8 @@ Asphalt031, Asphalt023S, Concrete034, Grass001, PaintedPlaster017, Bark012. Leav
 - Sat-nav: how long each stretch takes, the curve of U-turns through the middle of the road, and where the driving line runs on side roads the other traffic does not use. Routes follow OpenStreetMap's turn bans and LTA's signs; a sign missing from the data is missing here too
 - Which painted parking space each place's route ends at
 - Flat ground: no height data was used
+- 191 of the pedestrian lamps. The data has no lamp facing the people at those crossing ends, so we added one, on the same post where there is one. Ten crossings that ran beside another from the same post are left out
+- Which streets are too tight for buses and lorries: worked out from the shape of the road, not from signs
 - MRT station, overhead bridge and bus shelter shapes, lamp types, width of road humps
 - Lights for two sides of the Avenue 2 and Avenue 7 junction: the data shows none there, so they were added
 - How many cars and people are about at each hour, what they look like, and which way they go. Their lanes come from the real road lines. Lane changes are rare: mostly where roads widen or narrow, and out of bus lanes in their hours
