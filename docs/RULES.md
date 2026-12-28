@@ -40,3 +40,13 @@ Each question in `src/learndata.js` ends with where its rule is: B is the page i
 - **Mock driving test**: the Final Theory handbook (page 108) says the real test gives 2 to 10 points for a mistake, and that a serious mistake ends it. It does not give the points for each mistake or the total allowed. The points on our sheet and our limit of 18 are the game's own.
 - **Mock theory test**: 20 questions, 18 right to pass, no clock. This is the game's own format, not the official one.
 - What we could not confirm on an official page: how many questions the real theory tests have, their pass marks, and the exact limit in the practical test.
+
+### Changes in 2026 and 2027, checked on 28 December 2026
+
+We looked for rules newer than the handbooks on police.gov.sg, mha.gov.sg, lta.gov.sg and OneMotoring, and compared them with every question and tip.
+
+- **Enhanced School Zones (question s9)**: the lower limit has applied all day, not only at set times, since 1 January 2026. LTA: https://www.lta.gov.sg/content/ltagov/en/getting_around/driving_in_singapore/driving_rules_and_regulations.html . The 40 km/h figure: https://www.mha.gov.sg/media-room/newsroom/friendlier-and-safer-walk-cycle-ride-journeys/ . The limits in the game come from the map data, and we have not checked each school zone one by one.
+- **Same as before**: 50 km/h unless a sign says otherwise, and Silver Zones at 30 or 40 km/h (same LTA page, updated 1 December 2026). Bus lane hours: https://onemotoring.lta.gov.sg/content/onemotoring/home/driving/road_safety_and_vehicle_rules/driving-rules.html
+- **ERP from 1 January 2027**: charging moves from gantries to on-board units, and the vehicle owner pays missed charges. The game has no ERP charges and no question about them. LTA: https://www.lta.gov.sg/content/ltagov/en/newsroom/2026/9/news-releases/new-road-markings-signs-erp-2-transition-oct-26.html
+- **Still to come, early 2027**: the rest of the 2026 Road Traffic Act changes, on alcohol and drugs. Ministry of Home Affairs, linked at question c1 above. Check again then.
+- **No newer official page found**: headlight hours, seat belts and the 1.35 m rule, following distance, passing distance for cyclists, roundabouts and right turns. For these the game follows the handbooks.

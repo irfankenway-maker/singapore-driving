@@ -13,6 +13,7 @@ export class Trips{
   get count(){return Object.keys(this.sv.v).length}
   daily(d=day()){let h=7;for(const c of d)h=(h*31+c.charCodeAt(0))%99991;const A=this.all.filter(t=>t.g!=='Long drives');return A[h%A.length]}
   // ---------- driving
+  calm(){this.v0=undefined;this.h0=undefined;this.ac=0;this.vh=0;this.sk=0}
   find(id){return this.all.find(t=>t.id===id)||this.extra?.find(t=>t.id===id)}
   start(id,o={}){const t=this.find(id);if(!t)return;const re=o.resume&&this.sv.cur?.id===id?this.sv.cur:null;this.cur=this.sv.cur=re||{id,i:0,ev:{},t:0,m:0,at:Date.now()};this.cur.off=0;this.t=t;this.ph='drive';this.g.gps.end(1);this.scene();this.act.start(()=>{this.leg(o.route);this.save()})}
   scene(){const t=this.t;this.g.setScene(t?{time:t.hr,weather:t.w}:null)}
@@ -22,7 +23,8 @@ export class Trips{
   friend(p){const L=this.g.pp.idle;if(this.fr){const i=L.indexOf(this.fr);if(i>=0)L.splice(i,1);this.fr=null}if(!p||!L)return;const[x,y,h]=p.b,f=this.g.surf;let b=[x-Math.cos(h)*3,y+Math.sin(h)*3];find:for(let r=2.2;r<9;r+=.4)for(const s of[-1,1])for(const u of[0,2,-2]){const X=x+s*Math.cos(h)*r+Math.sin(h)*u,Y=y-s*Math.sin(h)*r+Math.cos(h)*u;if(f(X,-Y)===1){b=[X,Y];break find}}const C=c=>new THREE.Color(c);this.fr={x:b[0],y:b[1],h:Math.atan2(x-b[0],y-b[1]),k:0,r:0,o:3,z:1.02,sh:C(0xd97b2a),lg:C(0x24324a),sk:C(0x9a6b4c),hr:C(0x120e0c)};L.push(this.fr)}
   leave(q){if(!this.cur)return;document.querySelector('.hud').classList.remove('pk');this.cur.off=1;this.cur=null;this.ph=null;this.show(null);this.friend(null);this.t=null;this.scene();this.card();this.save();if(!q){this.g.gps.end(1);this.g.ui.tip('Trip put aside','Pick it up again any time from Trips.')}}
   note(id){const c=this.cur;if(!c||this.ph==='end'||id==='left'&&this.g.gps.R)return;c.ev[id]=(c.ev[id]||0)+1;this.learn?.note(id);if(id==='stopped')c.ev.reds=(c.ev.reds||0)+1}
-  update(dt,on){this.anim(dt);this.T+=dt;const G=this.g.gps;if(G.R){const n=G.next();if(n&&n.d-G.d<45&&n.ty!=='arrive')this.tn=this.T}const c=this.cur,g=this.g;if(!c||!on||this.ph==='end')return;const car=g.car,v=Math.abs(car.v),x=car.x,y=-car.z,p=this.place(),[bx,by,bh]=p.b,d=Math.hypot(bx-x,by-y);c.t+=dt;c.m+=v*dt;
+  update(dt,on){this.anim(dt);this.T+=dt;const G=this.g.gps;if(G.R){const n=G.next();if(n&&n.d-G.d<45&&n.ty!=='arrive')this.tn=this.T}if(on){const g=this.g,car=g.car;/* off the road and going nowhere: say how to get back */this.sk=car.ground<2&&Math.abs(car.v)<.6&&!g.st.title?(this.sk||0)+dt:0;if(this.sk>6){this.sk=-40;g.ui.tip('Stuck?','Pause, then choose Back to the road.')}}
+    const c=this.cur,g=this.g;if(!c||!on||this.ph==='end')return;const car=g.car,v=Math.abs(car.v),x=car.x,y=-car.z,p=this.place(),[bx,by,bh]=p.b,d=Math.hypot(bx-x,by-y);c.t+=dt;c.m+=v*dt;
     if(this.retry&&(this.retry-=dt)<=0){this.retry=0;if(!g.gps.R&&!g.gps.go({x:p.x,y:p.y,n:p.n,c:p.c,b:p.b,st:p.st}))this.retry=3}
     // things the guide does not judge: hard braking, bumps, driving at people, signalled turns
     this.ac=(this.ac||0)+((this.v0===undefined?0:(v-this.v0)/Math.max(dt,.001))-(this.ac||0))*Math.min(1,dt*7);this.v0=v;if(this.ac<-6.2&&v>2&&!this.bk){this.bk=4;this.note('brake')}this.bk=Math.max(0,(this.bk||0)-dt);
